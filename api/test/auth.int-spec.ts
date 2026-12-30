@@ -3,19 +3,17 @@ import { JwtService } from '@nestjs/jwt';
 import { getConnectionToken } from '@nestjs/mongoose';
 import { Test } from '@nestjs/testing';
 import type { Connection } from 'mongoose';
-import type { MongoMemoryServer } from 'mongodb-memory-server';
 import request from 'supertest';
-import { iniciarMongoPrueba, JWT_SECRET_PRUEBA } from './crear-app-prueba';
+import { JWT_SECRET_PRUEBA, prepararEntornoPrueba } from './crear-app-prueba';
 
 const juan = { nombre: 'Juan Pérez', email: 'juan@example.com', password: 'contraseña123' };
 
 describe('Autenticación', () => {
   let app: INestApplication;
-  let mongo: MongoMemoryServer;
   let conexion: Connection;
 
   beforeAll(async () => {
-    mongo = await iniciarMongoPrueba();
+    prepararEntornoPrueba();
     const { AppModule } = await import('../src/app.module');
     const { AuthModule } = await import('../src/auth/auth.module');
     const { configurarApp } = await import('../src/configurar-app');
@@ -41,10 +39,7 @@ describe('Autenticación', () => {
     conexion = app.get<Connection>(getConnectionToken());
   });
 
-  afterAll(async () => {
-    await app.close();
-    await mongo.stop();
-  });
+  afterAll(() => app.close());
 
   beforeEach(() => conexion.collection('usuarios').deleteMany({}));
 
