@@ -54,6 +54,13 @@ describe('Configuración HTTP', () => {
     expect(ajeno.headers['access-control-allow-origin']).toBeUndefined();
   });
 
+  it('permite que el navegador lea Retry-After', async () => {
+    const respuesta = await request(app.getHttpServer())
+      .post('/v1/eco')
+      .set('Origin', 'http://permitido.com');
+    expect(respuesta.headers['access-control-expose-headers']).toBe('Retry-After');
+  });
+
   it('responde 400 con el formato común ante un JSON mal formado', async () => {
     const respuesta = await request(app.getHttpServer())
       .post('/v1/eco')
