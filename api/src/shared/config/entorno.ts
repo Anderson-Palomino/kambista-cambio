@@ -46,9 +46,14 @@ export function validarEntorno(env: Record<string, unknown>): Entorno {
     PORT: leerPuerto(texto('PORT') ?? '3000'),
     MONGODB_URI: obligatorio('MONGODB_URI'),
     JWT_SECRET: jwtSecret,
-    JWT_EXPIRES_IN: texto('JWT_EXPIRES_IN') ?? '1h',
-    CORS_ORIGINS: (texto('CORS_ORIGINS') ?? 'http://localhost:5173').split(',').map(leerOrigen),
-    TIPO_CAMBIO_URL: texto('TIPO_CAMBIO_URL') ?? 'https://api.apis.net.pe/v1/tipo-cambio-sunat',
+    JWT_EXPIRES_IN: leerDuracion(texto('JWT_EXPIRES_IN') ?? '1h'),
+    CORS_ORIGINS: (texto('CORS_ORIGINS') ?? 'http://localhost:5173')
+      .split(',')
+      .map((origen) => leerUrl('CORS_ORIGINS', origen).origin),
+    TIPO_CAMBIO_URL: leerUrl(
+      'TIPO_CAMBIO_URL',
+      texto('TIPO_CAMBIO_URL') ?? 'https://api.apis.net.pe/v1/tipo-cambio-sunat',
+    ).href,
     TIPO_CAMBIO_JOB_HABILITADO: texto('TIPO_CAMBIO_JOB_HABILITADO') !== 'false',
     ADMIN_NOMBRE: texto('ADMIN_NOMBRE'),
     ADMIN_EMAIL: texto('ADMIN_EMAIL'),
@@ -64,10 +69,18 @@ function leerPuerto(valor: string): number {
   return puerto;
 }
 
-function leerOrigen(valor: string): string {
-  try {
-    return new URL(valor.trim()).origin;
-  } catch {
-    throw new Error(`CORS_ORIGINS contiene un origen inválido: "${valor.trim()}"`);
+/** Exige la unidad: jsonwebtoken lee "3600" como milisegundos, no como segundos. */
+function leerDuracion(valor: string): string {
+  if (!/^[1-9]\d*[smhd]$/.test(valor)) {
+    throw new Error('JWT_EXPIRES_IN debe ser un número con unidad, como 30m, 1h o 7d');
   }
+  return valor;
+}
+
+function leerUrl(nombre: string, valor: string): URL {
+  const texto = valor.trim();
+  if (!/^https?:\/\//.test(texto) || !URL.canParse(texto)) {
+    throw new Error(`${nombre} debe empezar con http:// o https://. Valor recibido: "${texto}"`);
+  }
+  return new URL(texto);
 }

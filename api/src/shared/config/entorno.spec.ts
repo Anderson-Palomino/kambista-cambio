@@ -30,8 +30,16 @@ describe('validarEntorno', () => {
     expect(entorno.CORS_ORIGINS).toEqual(['http://a.com', 'http://b.com']);
   });
 
-  it('rechaza un origen de CORS que no es una URL', () => {
-    expect(() => validarEntorno({ ...base, CORS_ORIGINS: '*' })).toThrow('CORS_ORIGINS');
+  it.each([
+    ['CORS_ORIGINS', '*'],
+    ['CORS_ORIGINS', 'localhost:5173'],
+    ['TIPO_CAMBIO_URL', 'api.apis.net.pe/v1'],
+    ['TIPO_CAMBIO_URL', 'localhost:4000'],
+    ['JWT_EXPIRES_IN', '3600'],
+    ['JWT_EXPIRES_IN', 'abc'],
+    ['JWT_EXPIRES_IN', '0h'],
+  ])('rechaza %s=%s y nombra la variable', (nombre, valor) => {
+    expect(() => validarEntorno({ ...base, [nombre]: valor })).toThrow(nombre);
   });
 
   it('rechaza un puerto inválido', () => {
