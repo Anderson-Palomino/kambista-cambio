@@ -1,0 +1,12 @@
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { DomainErrorFilter } from './shared/interfaces/domain-error.filter';
+
+/** Configuración HTTP compartida por el servidor real y las pruebas de integración. */
+export function configurarApp(app: INestApplication): void {
+  const config = app.get(ConfigService);
+  app.setGlobalPrefix('v1');
+  app.enableCors({ origin: config.getOrThrow<string[]>('CORS_ORIGINS') });
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+  app.useGlobalFilters(new DomainErrorFilter());
+}
