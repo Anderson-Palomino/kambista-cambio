@@ -1,7 +1,6 @@
 import type { NuevoUsuario, Rol, Usuario } from '../domain/usuario';
 import type { UsuarioRepository } from '../domain/usuario.repository';
 import type { PasswordHasher, TokenService } from './puertos';
-import type { Reloj } from '../../shared/application/reloj';
 
 /** Implementaciones en memoria de los puertos. Solo las importan las pruebas. */
 export class UsuariosEnMemoria implements UsuarioRepository {
@@ -48,17 +47,5 @@ export class TokensFalsos implements TokenService {
   async verificar(token: string): Promise<{ sub: string; rol: Rol }> {
     const [sub, rol] = token.split('.');
     return { sub, rol: rol as Rol };
-  }
-}
-
-export class RelojFijo implements Reloj {
-  constructor(private instante = new Date('2026-12-30T15:00:00Z')) {}
-
-  ahora(): Date {
-    return this.instante;
-  }
-
-  avanzarMinutos(minutos: number): void {
-    this.instante = new Date(this.instante.getTime() + minutos * 60_000);
   }
 }

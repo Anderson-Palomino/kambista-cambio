@@ -1,4 +1,4 @@
-import { RelojFijo } from '../application/dobles-prueba';
+import { RelojFijo } from '../../shared/application/dobles-prueba';
 import { LimitadorIntentosMemoria } from './limitador-intentos-memoria';
 
 describe('LimitadorIntentosMemoria', () => {

@@ -1,6 +1,7 @@
 import { CredencialesInvalidasError, DemasiadosIntentosError } from '../domain/errores';
 import { LimitadorIntentosMemoria } from '../infrastructure/limitador-intentos-memoria';
-import { HasherFalso, RelojFijo, TokensFalsos, UsuariosEnMemoria } from './dobles-prueba';
+import { RelojFijo } from '../../shared/application/dobles-prueba';
+import { HasherFalso, TokensFalsos, UsuariosEnMemoria } from './dobles-prueba';
 import { IniciarSesion } from './iniciar-sesion';
 
 const ip = '10.0.0.1';

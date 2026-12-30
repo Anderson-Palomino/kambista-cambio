@@ -48,8 +48,7 @@ export function validarEntorno(env: Record<string, unknown>): Entorno {
     JWT_SECRET: jwtSecret,
     JWT_EXPIRES_IN: texto('JWT_EXPIRES_IN') ?? '1h',
     CORS_ORIGINS: (texto('CORS_ORIGINS') ?? 'http://localhost:5173').split(',').map(leerOrigen),
-    TIPO_CAMBIO_URL:
-      texto('TIPO_CAMBIO_URL') ?? 'https://api.apis.net.pe/v1/tipo-cambio-sunat',
+    TIPO_CAMBIO_URL: texto('TIPO_CAMBIO_URL') ?? 'https://api.apis.net.pe/v1/tipo-cambio-sunat',
     TIPO_CAMBIO_JOB_HABILITADO: texto('TIPO_CAMBIO_JOB_HABILITADO') !== 'false',
     ADMIN_NOMBRE: texto('ADMIN_NOMBRE'),
     ADMIN_EMAIL: texto('ADMIN_EMAIL'),

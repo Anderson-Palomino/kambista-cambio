@@ -6,7 +6,11 @@ import request from 'supertest';
 import { ejecutarSeedAdmin } from '../src/seed/seed-admin';
 import { AppPrueba, crearAppPrueba } from './crear-app-prueba';
 
-const admin = { ADMIN_NOMBRE: 'Admin', ADMIN_EMAIL: 'jefa@example.com', ADMIN_PASSWORD: 'clave-admin' };
+const admin = {
+  ADMIN_NOMBRE: 'Admin',
+  ADMIN_EMAIL: 'jefa@example.com',
+  ADMIN_PASSWORD: 'clave-admin',
+};
 
 describe('npm run seed:admin', () => {
   let prueba: AppPrueba;

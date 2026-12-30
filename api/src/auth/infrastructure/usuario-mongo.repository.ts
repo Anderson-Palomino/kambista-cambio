@@ -33,7 +33,8 @@ export class UsuarioMongoRepository implements UsuarioRepository, OnModuleInit {
       return aDominio(await this.modelo.create(datos));
     } catch (error) {
       // El índice único resuelve la carrera entre dos registros simultáneos.
-      if ((error as { code?: number }).code === CODIGO_DUPLICADO) throw new EmailYaRegistradoError();
+      if ((error as { code?: number }).code === CODIGO_DUPLICADO)
+        throw new EmailYaRegistradoError();
       throw error;
     }
   }
