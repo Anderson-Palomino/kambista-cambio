@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { validarEntorno } from './entorno';
 
 const base = {
@@ -39,5 +41,14 @@ describe('validarEntorno', () => {
   it('permite deshabilitar el job', () => {
     const entorno = validarEntorno({ ...base, TIPO_CAMBIO_JOB_HABILITADO: 'false' });
     expect(entorno.TIPO_CAMBIO_JOB_HABILITADO).toBe(false);
+  });
+
+  it('rechaza en producción el JWT_SECRET público de .env.example', () => {
+    const ejemplo = readFileSync(join(__dirname, '../../../.env.example'), 'utf8');
+    const secreto = /^JWT_SECRET=(.+)$/m.exec(ejemplo)![1].trim();
+    expect(() => validarEntorno({ ...base, JWT_SECRET: secreto })).not.toThrow();
+    expect(() =>
+      validarEntorno({ ...base, JWT_SECRET: secreto, NODE_ENV: 'production' }),
+    ).toThrow('JWT_SECRET');
   });
 });

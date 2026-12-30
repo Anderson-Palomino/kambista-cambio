@@ -12,6 +12,8 @@ export interface Entorno {
 }
 
 const LARGO_MINIMO_SECRETO = 32;
+/** Valor de .env.example: es público, así que solo sirve en local. */
+const SECRETO_DE_EJEMPLO = 'ejemplo-cambia-este-secreto-por-uno-propio';
 
 /** Valida las variables al arrancar, para fallar pronto y con un mensaje claro. */
 export function validarEntorno(env: Record<string, unknown>): Entorno {
@@ -28,6 +30,9 @@ export function validarEntorno(env: Record<string, unknown>): Entorno {
   const jwtSecret = obligatorio('JWT_SECRET');
   if (jwtSecret.length < LARGO_MINIMO_SECRETO) {
     throw new Error(`JWT_SECRET debe tener al menos ${LARGO_MINIMO_SECRETO} caracteres`);
+  }
+  if (jwtSecret === SECRETO_DE_EJEMPLO && texto('NODE_ENV') === 'production') {
+    throw new Error('JWT_SECRET no puede ser el valor de ejemplo en producción');
   }
 
   return {
