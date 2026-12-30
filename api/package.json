@@ -10,6 +10,7 @@
     "build": "nest build",
     "start": "node dist/main.js",
     "start:dev": "nest start --watch",
+    "seed:admin": "nest build && node dist/seed/seed-admin.js",
     "lint": "eslint src test",
     "test": "jest --selectProjects unit",
     "test:int": "jest --selectProjects int",
