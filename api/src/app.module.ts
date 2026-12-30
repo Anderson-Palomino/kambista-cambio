@@ -6,6 +6,8 @@ import { validarEntorno } from './shared/config/entorno';
 
 import { TipoCambioModule } from './tipo-cambio/tipo-cambio.module';
 
+import { TransaccionesModule } from './transacciones/transacciones.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({ isGlobal: true, validate: validarEntorno }),
@@ -15,6 +17,7 @@ import { TipoCambioModule } from './tipo-cambio/tipo-cambio.module';
     }),
     AuthModule,
     TipoCambioModule,
+    TransaccionesModule,
   ],
 })
 export class AppModule {}
