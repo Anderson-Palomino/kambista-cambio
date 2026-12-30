@@ -31,7 +31,7 @@ Copia `.env.example` como `.env`. La API valida estas variables al arrancar y, s
 |---|---|---|
 | `MONGODB_URI` | Sí | Conexión a MongoDB |
 | `JWT_SECRET` | Sí | Secreto para firmar los tokens, de 32 caracteres o más |
-| `JWT_EXPIRES_IN` | No | Duración del token. Por defecto, `1h` |
+| `JWT_EXPIRES_IN` | No | Duración del token, con unidad: `30m`, `1h`, `7d`. Por defecto, `1h` |
 | `PORT` | No | Puerto. Por defecto, `3000` |
 | `CORS_ORIGINS` | No | Orígenes del frontend, separados por comas. Por defecto, `http://localhost:5173` |
 | `TIPO_CAMBIO_URL` | No | Dirección del proveedor de tipo de cambio |
@@ -63,7 +63,7 @@ No necesitan Docker ni llaman a SUNAT. La primera vez, las de integración desca
 
 ## Arquitectura
 
-El código se divide en tres contextos: `auth`, `tipo-cambio` y `transacciones`. Cada uno tiene cuatro capas:
+El código se divide en tres contextos: `auth`, `tipo-cambio` y `transacciones`. Cada uno se organiza en capas:
 
 | Capa | Responsabilidad |
 |---|---|
@@ -71,6 +71,8 @@ El código se divide en tres contextos: `auth`, `tipo-cambio` y `transacciones`.
 | `application` | Casos de uso y puertos técnicos |
 | `infrastructure` | MongoDB, bcrypt, JWT, SUNAT, caché y job |
 | `interfaces` | Controllers, validación de entrada, guard y Swagger |
+
+`tipo-cambio` no tiene `interfaces`, porque no expone ningún endpoint: lo usan el job y `transacciones`.
 
 `domain` y `application` no importan NestJS, Mongoose ni bcrypt, y ESLint lo comprueba con `npm run lint`.
 
@@ -90,5 +92,6 @@ El código se divide en tres contextos: `auth`, `tipo-cambio` y `transacciones`.
 - El contador de intentos de login vive en memoria: con varias instancias haría falta un almacén compartido, como Redis. Tampoco frena a quien prueba muchos emails desde una misma IP o una cuenta desde muchas.
 - Detrás de un proxy habría que configurar `trust proxy` para obtener la IP real.
 - El rol viaja en el token: un cambio de rol se aplica en el siguiente inicio de sesión.
+- El último tipo de cambio guardado se usa sin límite de antigüedad, como pide el enunciado. Si el proveedor falla por mucho tiempo, convendría dejar de operar.
 - Se guarda un registro de tipo de cambio cada 30 segundos. En producción convendría definir cuánto tiempo conservarlos.
 - No hay refresh tokens: al vencer el token, se inicia sesión otra vez.
