@@ -43,12 +43,14 @@ describe('validarEntorno', () => {
     expect(entorno.TIPO_CAMBIO_JOB_HABILITADO).toBe(false);
   });
 
-  it('rechaza en producción el JWT_SECRET público de .env.example', () => {
-    const ejemplo = readFileSync(join(__dirname, '../../../.env.example'), 'utf8');
-    const secreto = /^JWT_SECRET=(.+)$/m.exec(ejemplo)![1].trim();
-    expect(() => validarEntorno({ ...base, JWT_SECRET: secreto })).not.toThrow();
-    expect(() =>
-      validarEntorno({ ...base, JWT_SECRET: secreto, NODE_ENV: 'production' }),
-    ).toThrow('JWT_SECRET');
-  });
+  it.each(['JWT_SECRET', 'ADMIN_PASSWORD'])(
+    'rechaza en producción el %s público de .env.example',
+    (nombre) => {
+      const ejemplo = readFileSync(join(__dirname, '../../../.env.example'), 'utf8');
+      const valor = new RegExp(`^${nombre}=(.+)$`, 'm').exec(ejemplo)![1].trim();
+      const entorno = { ...base, [nombre]: valor };
+      expect(() => validarEntorno(entorno)).not.toThrow();
+      expect(() => validarEntorno({ ...entorno, NODE_ENV: 'production' })).toThrow(nombre);
+    },
+  );
 });
