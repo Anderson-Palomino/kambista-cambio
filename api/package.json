@@ -12,9 +12,9 @@
     "start:dev": "nest start --watch",
     "seed:admin": "nest build && node dist/seed/seed-admin.js",
     "lint": "eslint src test",
-    "test": "jest --selectProjects unit",
-    "test:int": "jest --selectProjects int",
-    "test:e2e": "jest --selectProjects e2e"
+    "test": "jest --selectProjects unit --ci",
+    "test:int": "jest --selectProjects int --ci",
+    "test:e2e": "jest --selectProjects e2e --ci"
   },
   "dependencies": {
     "@nestjs/common": "^11.2.16",
