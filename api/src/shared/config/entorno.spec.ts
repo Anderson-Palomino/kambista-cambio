@@ -1,0 +1,43 @@
+import { validarEntorno } from './entorno';
+
+const base = {
+  MONGODB_URI: 'mongodb://localhost:27017/prueba',
+  JWT_SECRET: 'x'.repeat(32),
+};
+
+describe('validarEntorno', () => {
+  it('completa los valores por defecto', () => {
+    expect(validarEntorno(base)).toMatchObject({
+      PORT: 3000,
+      JWT_EXPIRES_IN: '1h',
+      CORS_ORIGINS: ['http://localhost:5173'],
+      TIPO_CAMBIO_JOB_HABILITADO: true,
+    });
+  });
+
+  it('falla si falta MONGODB_URI', () => {
+    expect(() => validarEntorno({ ...base, MONGODB_URI: undefined })).toThrow('MONGODB_URI');
+  });
+
+  it('falla si JWT_SECRET tiene menos de 32 caracteres', () => {
+    expect(() => validarEntorno({ ...base, JWT_SECRET: 'corto' })).toThrow('JWT_SECRET');
+  });
+
+  it('separa los orígenes de CORS por comas y quita espacios y barra final', () => {
+    const entorno = validarEntorno({ ...base, CORS_ORIGINS: 'http://a.com, http://b.com/' });
+    expect(entorno.CORS_ORIGINS).toEqual(['http://a.com', 'http://b.com']);
+  });
+
+  it('rechaza un origen de CORS que no es una URL', () => {
+    expect(() => validarEntorno({ ...base, CORS_ORIGINS: '*' })).toThrow('CORS_ORIGINS');
+  });
+
+  it('rechaza un puerto inválido', () => {
+    expect(() => validarEntorno({ ...base, PORT: 'abc' })).toThrow('PORT');
+  });
+
+  it('permite deshabilitar el job', () => {
+    const entorno = validarEntorno({ ...base, TIPO_CAMBIO_JOB_HABILITADO: 'false' });
+    expect(entorno.TIPO_CAMBIO_JOB_HABILITADO).toBe(false);
+  });
+});
