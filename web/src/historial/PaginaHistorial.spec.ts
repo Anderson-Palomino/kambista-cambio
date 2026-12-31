@@ -92,6 +92,17 @@ describe('historial', () => {
     expect(document.activeElement).toBe(app.findAll('main li')[20].element);
   });
 
+  it('si falla al ver más, lleva el foco al botón para reintentar', async () => {
+    simularApi({
+      [RUTA]: ({ query }) =>
+        query.get('page') === '1' ? [200, [OPERACION], { 'X-Total-Count': '21' }] : [500, {}],
+    });
+    const { app } = await montarApp('/historial');
+    await boton(app, 'Ver más').trigger('click');
+    await asentar();
+    expect(document.activeElement).toBe(boton(app, 'Intentar otra vez').element);
+  });
+
   it('señala un rango invertido junto a las fechas', async () => {
     const api = simularApi({ [RUTA]: () => [200, []] });
     const { app } = await montarApp('/historial');
