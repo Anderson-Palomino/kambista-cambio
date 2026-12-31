@@ -44,7 +44,7 @@ describe('Flujo completo', () => {
       .set('Authorization', autorizacion)
       .send({ monedaOrigen: 'USD', monedaDestino: 'PEN', monto: 100 });
     expect(cambio.status).toBe(201);
-    expect(cambio.body).toMatchObject({ montoCambiado: 373.9, tipoCambio: 3.739 });
+    expect(cambio.body).toMatchObject({ montoCambiado: 373.3, tipoCambio: 3.733 });
 
     const dia = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Lima' }).format(
       new Date(cambio.body.fecha),

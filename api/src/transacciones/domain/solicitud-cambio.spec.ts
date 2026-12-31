@@ -16,20 +16,20 @@ const crear = (cambio: Partial<DatosSolicitud> = {}) =>
   });
 
 describe('SolicitudCambio', () => {
-  it('multiplica por la venta de USD a PEN', () => {
+  it('multiplica por la compra de USD a PEN', () => {
     const solicitud = crear();
-    expect(solicitud.montoCambiado.aNumero()).toBe(373.9);
-    expect(solicitud.tipoCambio.toNumber()).toBe(3.739);
-  });
-
-  it('divide entre la compra de PEN a USD', () => {
-    const solicitud = crear({ monedaOrigen: 'PEN', monedaDestino: 'USD' });
-    expect(solicitud.montoCambiado.aNumero()).toBe(26.79);
+    expect(solicitud.montoCambiado.aNumero()).toBe(373.3);
     expect(solicitud.tipoCambio.toNumber()).toBe(3.733);
   });
 
+  it('divide entre la venta de PEN a USD', () => {
+    const solicitud = crear({ monedaOrigen: 'PEN', monedaDestino: 'USD' });
+    expect(solicitud.montoCambiado.aNumero()).toBe(26.75);
+    expect(solicitud.tipoCambio.toNumber()).toBe(3.739);
+  });
+
   it('redondea la mitad hacia arriba', () => {
-    const tipoCambio = crearTipoCambio('3.5', '3.505');
+    const tipoCambio = crearTipoCambio('3.505', '3.51');
     expect(crear({ monto: 1, tipoCambio }).montoCambiado.aNumero()).toBe(3.51);
   });
 

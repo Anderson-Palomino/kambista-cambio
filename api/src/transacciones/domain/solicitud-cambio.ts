@@ -21,7 +21,7 @@ export interface EstadoSolicitud {
   readonly monedaDestino: Moneda;
   readonly monto: Dinero;
   readonly montoCambiado: Dinero;
-  /** Valor aplicado: venta de USD a PEN, compra de PEN a USD. */
+  /** Valor aplicado: compra de USD a PEN, venta de PEN a USD. */
   readonly tipoCambio: Decimal;
   readonly fecha: Date;
 }
@@ -53,7 +53,7 @@ export class SolicitudCambio implements EstadoSolicitud {
 
     const monto = Dinero.crear(entrada);
     const vendeDolares = datos.monedaOrigen === 'USD';
-    const aplicado = vendeDolares ? tipoCambio.venta : tipoCambio.compra;
+    const aplicado = vendeDolares ? tipoCambio.compra : tipoCambio.venta;
     const montoCambiado = Dinero.redondear(
       vendeDolares ? monto.valor.times(aplicado) : monto.valor.dividedBy(aplicado),
     );
