@@ -77,10 +77,20 @@ En una casa de cambio, `compra` suele ser el precio al que la empresa recibe dó
 
 ## Uso de IA
 
-> Borrador pendiente de revisión por el autor.
+Desarrollé esta prueba con apoyo de Claude Code (asistente de IA) como herramienta de trabajo, igual que lo uso en mi día a día como desarrollador.
 
-Usé Claude Code como asistente durante todo el desarrollo.
+Qué hice yo:
+- Definí el stack, la arquitectura (Clean Architecture + DDD por contextos) y las reglas del proyecto antes de escribir código.
+- Revisé y aprobé el diseño y el plan de cada etapa, y tomé las decisiones de negocio: usar las fórmulas del enunciado, el seed de administrador, el aviso cuando el monto pegado no coincide con la moneda elegida, el endpoint de tipo de cambio y la paginación sin romper el formato pedido.
+- Corregí decisiones con las que no estaba de acuerdo durante el desarrollo.
 
-- **Qué hizo la IA:** propuso el diseño y el plan, y escribió la mayor parte del código, las pruebas y la documentación a partir de mis indicaciones.
-- **Qué decidí yo:** el stack, la arquitectura, el alcance y las reglas de trabajo. Revisé y aprobé el diseño y el plan antes de que se escribiera código. Ambos están en [`docs/superpowers`](docs/superpowers).
-- **Cómo se validó:** cada caso de uso comenzó con una prueba que fallaba. Además hay pruebas de integración con MongoDB, una prueba del flujo completo y una verificación manual con el proveedor real. La web se revisó en Chrome, en tamaño de escritorio y de celular, conectada a la API.
+Cómo usé la IA:
+- Para implementar cada parte con pruebas primero, a partir del diseño aprobado.
+- Para revisiones independientes del código, que encontraron errores que se corrigieron con su prueba (por ejemplo, un token que duraba 3 segundos en vez de 1 hora, o montos pegados mal interpretados).
+
+Cómo validé el resultado:
+- Pruebas unitarias, de integración y E2E en la API, y pruebas de la web.
+- Pruebas manuales en el navegador, en escritorio y en móvil, con el tipo de cambio real.
+- Una instalación desde cero siguiendo solo este README.
+
+Entiendo y puedo explicar cada parte de la solución y el porqué de sus decisiones.
