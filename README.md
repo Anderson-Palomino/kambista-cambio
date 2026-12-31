@@ -59,6 +59,8 @@ Es un monorepo con dos partes:
 
    Con los valores de ejemplo, el email es `admin@example.com` y la contraseña, `cambia-esta-clave`.
 
+`npm install` puede mostrar alertas de seguridad. Vienen de herramientas de desarrollo, como el MongoDB de pruebas y Vitest, y no llegan a producción. Para comprobarlo, ejecuta `npm audit --omit=dev` en `api/` y en `web/`.
+
 Para detener MongoDB, ejecuta `docker compose down` en la raíz. Los datos se conservan.
 
 Las variables de entorno, las pruebas y las decisiones de arquitectura están en el [README de la API](api/README.md) y en el [README de la web](web/README.md).
