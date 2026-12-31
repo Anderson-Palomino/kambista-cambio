@@ -10,7 +10,7 @@ export function configurarApp(app: INestApplication): void {
   app.setGlobalPrefix('v1');
   app.enableCors({
     origin: config.getOrThrow<string[]>('CORS_ORIGINS'),
-    exposedHeaders: ['Retry-After'],
+    exposedHeaders: ['Retry-After', 'X-Total-Count'],
   });
   app.useGlobalPipes(
     new TextoValidoPipe(),

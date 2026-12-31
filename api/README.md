@@ -18,6 +18,8 @@ La documentación completa está en `/docs` y el esquema OpenAPI, en `/docs-json
 
 Las fechas del historial usan el formato `YYYY-MM-DD` en hora de Lima, y el último día se incluye completo.
 
+El historial devuelve todo el rango. Para recibirlo por partes, agrega `page` (desde 1) y `limit` (hasta 100; 20 si solo envías `page`). El total de operaciones llega en la cabecera `X-Total-Count`.
+
 Todos los errores tienen el mismo formato:
 
 ```json

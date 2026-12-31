@@ -6,6 +6,7 @@ import { aDecimal128, desdeDecimal128 } from '../../shared/infrastructure/decima
 import { SolicitudCambio } from '../domain/solicitud-cambio';
 import type {
   FiltroSolicitudes,
+  Pagina,
   SolicitudCambioRepository,
 } from '../domain/solicitud-cambio.repository';
 import { SolicitudCambioDocumento, SolicitudCambioModelo } from './solicitud-cambio.schema';
@@ -34,12 +35,19 @@ export class SolicitudCambioMongoRepository implements SolicitudCambioRepository
     });
   }
 
-  async buscar({ usuarioId, desde, hasta }: FiltroSolicitudes): Promise<SolicitudCambio[]> {
-    const documentos = await this.modelo
-      .find({ usuarioId: new Types.ObjectId(usuarioId), fecha: { $gte: desde, $lt: hasta } })
-      .sort({ fecha: -1, _id: -1 });
-    return documentos.map(aDominio);
+  async buscar(filtro: FiltroSolicitudes, pagina?: Pagina): Promise<SolicitudCambio[]> {
+    const consulta = this.modelo.find(aFiltroMongo(filtro)).sort({ fecha: -1, _id: -1 });
+    if (pagina) consulta.skip((pagina.numero - 1) * pagina.tamano).limit(pagina.tamano);
+    return (await consulta).map(aDominio);
   }
+
+  contar(filtro: FiltroSolicitudes): Promise<number> {
+    return this.modelo.countDocuments(aFiltroMongo(filtro)).exec();
+  }
+}
+
+function aFiltroMongo({ usuarioId, desde, hasta }: FiltroSolicitudes) {
+  return { usuarioId: new Types.ObjectId(usuarioId), fecha: { $gte: desde, $lt: hasta } };
 }
 
 function aDominio(documento: SolicitudCambioDocumento): SolicitudCambio {

@@ -33,7 +33,7 @@ describe('ConsultarHistorial', () => {
   });
 
   const idsDe = async (pedido: Parameters<ConsultarHistorial['ejecutar']>[0]) =>
-    (await consultar.ejecutar(pedido)).map((s) => s.id);
+    (await consultar.ejecutar(pedido)).solicitudes.map((s) => s.id);
 
   it('un user ve solo lo suyo aunque pida el historial de otro', async () => {
     expect(await idsDe({ solicitante: user, userId: admin.id, ...rango })).toEqual([
@@ -55,6 +55,14 @@ describe('ConsultarHistorial', () => {
     await expect(idsDe({ solicitante: admin, userId: 'nadie', ...rango })).rejects.toThrow(
       UsuarioNoEncontradoError,
     );
+  });
+
+  it('entrega la página pedida y el total del rango', async () => {
+    const pedido = { solicitante: user, ...rango };
+    const primera = await consultar.ejecutar({ ...pedido, pagina: { numero: 1, tamano: 1 } });
+    const segunda = await consultar.ejecutar({ ...pedido, pagina: { numero: 2, tamano: 1 } });
+    expect([primera.solicitudes.length, primera.total]).toEqual([1, 1]);
+    expect([segunda.solicitudes.length, segunda.total]).toEqual([0, 1]);
   });
 
   it('devuelve una lista vacía si no hay operaciones en el rango', async () => {

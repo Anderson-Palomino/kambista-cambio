@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Query, Res, UseGuards } from '@nestjs/common';
 import {
   ApiBearerAuth,
   ApiCreatedResponse,
@@ -6,6 +6,7 @@ import {
   ApiOperation,
   ApiTags,
 } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { JwtAuthGuard, type UsuarioAutenticado } from '../../auth/interfaces/jwt-auth.guard';
 import { UsuarioActual } from '../../auth/interfaces/usuario-actual.decorator';
 import { ApiErrores } from '../../shared/interfaces/error.doc';
@@ -49,23 +50,37 @@ export class TransaccionesController {
   @Get('history')
   @ApiOperation({
     summary: 'Consultar el historial',
-    description: 'Un user ve solo lo suyo. Un admin puede indicar userId.',
+    description:
+      'Un user ve solo lo suyo. Un admin puede indicar userId. Sin page ni limit devuelve todo el rango.',
   })
-  @ApiOkResponse({ type: [SolicitudDoc] })
+  @ApiOkResponse({
+    type: [SolicitudDoc],
+    headers: {
+      'X-Total-Count': {
+        description: 'Total de operaciones en el rango',
+        schema: { type: 'integer' },
+      },
+    },
+  })
   @ApiErrores({
-    400: 'Fechas ausentes o inválidas',
+    400: 'Fechas ausentes o inválidas, o paginación fuera de límites',
     401: 'Token ausente, inválido o vencido',
     404: 'El usuario consultado por el admin no existe',
   })
-  historial(
+  async historial(
     @Query() dto: HistorialDto,
     @UsuarioActual() usuario: UsuarioAutenticado,
+    @Res({ passthrough: true }) respuesta: Response,
   ): Promise<SolicitudRespuesta[]> {
-    return this.consultarHistorial.ejecutar({
+    const { solicitudes, total } = await this.consultarHistorial.ejecutar({
       solicitante: usuario,
       userId: dto.userId,
       startDate: dto.startDate,
       endDate: dto.endDate,
+      pagina: dto.pagina,
     });
+    // El total va en una cabecera para conservar el array que pide el enunciado.
+    respuesta.setHeader('X-Total-Count', total);
+    return solicitudes;
   }
 }

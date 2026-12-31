@@ -113,6 +113,26 @@ describe('Transacciones', () => {
       expect(respuesta.body).toEqual([segunda, primera]);
     });
 
+    it('entrega el historial por páginas e informa el total', async () => {
+      const rango = { startDate: hoy(), endDate: hoy() };
+      const pagina = await consultar({ ...rango, page: 2, limit: 1 });
+      expect(pagina.body).toEqual([primera]);
+      expect(pagina.headers['x-total-count']).toBe('2');
+
+      const completo = await consultar(rango);
+      expect(completo.body).toHaveLength(2);
+      expect(completo.headers['x-total-count']).toBe('2');
+
+      const fuera = await consultar({ ...rango, page: 3, limit: 1 });
+      expect(fuera.status).toBe(200);
+      expect(fuera.body).toEqual([]);
+    });
+
+    it('usa páginas de 20 si solo se indica page', async () => {
+      const respuesta = await consultar({ startDate: hoy(), endDate: hoy(), page: 2 });
+      expect(respuesta.body).toEqual([]);
+    });
+
     it('nunca muestra a un user las operaciones de otro', async () => {
       const respuesta = await consultar({ startDate: hoy(), endDate: hoy(), userId: ana.id });
       expect(respuesta.body.map((s: { id: string }) => s.id)).toEqual([segunda.id, primera.id]);
@@ -146,6 +166,11 @@ describe('Transacciones', () => {
     ['falta endDate', { startDate: '2026-12-30' }],
     ['una fecha no existe', { startDate: '2026-02-30', endDate: '2026-12-30' }],
     ['el rango está invertido', { startDate: '2026-12-31', endDate: '2026-12-30' }],
+    ['limit supera 100', { startDate: '2026-12-30', endDate: '2026-12-30', limit: 101 }],
+    ['limit es cero', { startDate: '2026-12-30', endDate: '2026-12-30', limit: 0 }],
+    ['page es cero', { startDate: '2026-12-30', endDate: '2026-12-30', page: 0 }],
+    ['page no es entero', { startDate: '2026-12-30', endDate: '2026-12-30', page: 1.5 }],
+    ['page es desmedido', { startDate: '2026-12-30', endDate: '2026-12-30', page: 1e18 }],
     [
       'una fecha llega repetida',
       { startDate: ['2026-12-30', '2026-12-31'], endDate: '2026-12-31' },

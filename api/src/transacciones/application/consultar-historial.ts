@@ -2,7 +2,7 @@ import { UsuarioNoEncontradoError } from '../../auth/domain/errores';
 import type { Rol } from '../../auth/domain/usuario';
 import type { UsuarioRepository } from '../../auth/domain/usuario.repository';
 import { RangoFechas } from '../domain/rango-fechas';
-import type { SolicitudCambioRepository } from '../domain/solicitud-cambio.repository';
+import type { Pagina, SolicitudCambioRepository } from '../domain/solicitud-cambio.repository';
 import { aRespuesta, type SolicitudRespuesta } from './solicitud-respuesta';
 
 export interface PedidoHistorial {
@@ -10,6 +10,13 @@ export interface PedidoHistorial {
   userId?: string;
   startDate: string;
   endDate: string;
+  pagina?: Pagina;
+}
+
+export interface Historial {
+  solicitudes: SolicitudRespuesta[];
+  /** Cuántas hay en el rango, sin importar la página. */
+  total: number;
 }
 
 export class ConsultarHistorial {
@@ -18,11 +25,15 @@ export class ConsultarHistorial {
     private readonly usuarios: UsuarioRepository,
   ) {}
 
-  async ejecutar(pedido: PedidoHistorial): Promise<SolicitudRespuesta[]> {
+  async ejecutar(pedido: PedidoHistorial): Promise<Historial> {
     const { desde, hasta } = RangoFechas.crear(pedido.startDate, pedido.endDate);
     const usuarioId = await this.resolverUsuario(pedido);
-    const solicitudes = await this.solicitudes.buscar({ usuarioId, desde, hasta });
-    return solicitudes.map(aRespuesta);
+    const filtro = { usuarioId, desde, hasta };
+    const [solicitudes, total] = await Promise.all([
+      this.solicitudes.buscar(filtro, pedido.pagina),
+      this.solicitudes.contar(filtro),
+    ]);
+    return { solicitudes: solicitudes.map(aRespuesta), total };
   }
 
   /** Solo un admin puede elegir de quién es el historial. */
