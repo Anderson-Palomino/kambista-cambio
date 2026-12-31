@@ -64,6 +64,8 @@ npm run lint
 
 No necesitan Docker ni llaman a SUNAT. La primera vez, las de integración descargan un MongoDB para pruebas, lo que puede tardar varios minutos. Ejecútalas desde `api/`.
 
+Las de integración y la E2E muestran un `ExperimentalWarning` de Node. Es esperado: el driver de MongoDB usa `import()` y Jest necesita la opción `--experimental-vm-modules` para permitirlo. La API no usa esa opción.
+
 ## Arquitectura
 
 El código se divide en tres contextos: `auth`, `tipo-cambio` y `transacciones`. Cada uno tiene cuatro capas:
