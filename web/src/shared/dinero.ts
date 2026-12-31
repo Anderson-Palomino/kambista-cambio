@@ -8,9 +8,9 @@ export const MONEDAS: Record<Moneda, { nombre: string; singular: string; simbolo
 };
 
 const MONTO_MAXIMO = new Decimal('9999999.99');
-const SIMBOLO_INICIAL = /^(S\/|US\$|\$)\s*/i;
+const SIMBOLO_INICIAL = /^(S\/\.?|US\$|\$)\s*/i;
 /** Dígitos con o sin comas de miles bien puestas, y punto decimal. */
-const FORMATO_MONTO = /^(?=.*\d)(\d{1,3}(,\d{3})+|\d*)(\.\d*)?$/;
+const FORMATO_MONTO = /^(?=.*\d)([1-9]\d{0,2}(,\d{3})+|\d*)(\.\d*)?$/;
 
 export function validarMonto(texto: string): { monto: Decimal } | { error: string } {
   const limpio = texto.trim().replace(SIMBOLO_INICIAL, '');
@@ -18,9 +18,11 @@ export function validarMonto(texto: string): { monto: Decimal } | { error: strin
   // "1.000,50" se rechaza: adivinar qué quiso decir podría cambiar el monto.
   if (!FORMATO_MONTO.test(limpio)) return { error: 'Escribe el monto como 1,000.50' };
 
+  // Se cuentan en el texto: Decimal descarta los ceros finales y "1.000" pasaría como 1.
+  if (/\.\d{3,}$/.test(limpio)) return { error: 'Usa como máximo 2 decimales' };
+
   const monto = new Decimal(`0${limpio.replaceAll(',', '')}`);
   if (monto.isZero()) return { error: 'El monto debe ser mayor a cero' };
-  if (monto.decimalPlaces() > 2) return { error: 'Usa como máximo 2 decimales' };
   if (monto.greaterThan(MONTO_MAXIMO)) return { error: 'El monto máximo es 9,999,999.99' };
   return { monto };
 }
