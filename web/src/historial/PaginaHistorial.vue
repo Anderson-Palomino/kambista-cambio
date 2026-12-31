@@ -1,13 +1,43 @@
 <script setup lang="ts">
-import { onMounted } from 'vue';
+import { computed, nextTick, onMounted, useTemplateRef } from 'vue';
 import { RouterLink } from 'vue-router';
 import AvisoError from '@/shared/componentes/AvisoError.vue';
 import FilaOperacion from './componentes/FilaOperacion.vue';
 import FiltroFechas from './componentes/FiltroFechas.vue';
 import { useHistorial } from './useHistorial';
 
-const { desde, hasta, errorFechas, operaciones, estado, mensajeError, buscar } = useHistorial();
+const {
+  desde,
+  hasta,
+  errorFechas,
+  operaciones,
+  total,
+  estado,
+  mensajeError,
+  buscar,
+  hayMas,
+  cargandoMas,
+  errorMas,
+  verMas,
+} = useHistorial();
 onMounted(buscar);
+
+const lista = useTemplateRef<HTMLUListElement>('lista');
+const siguiente = useTemplateRef<HTMLDivElement>('siguiente');
+
+const resumen = computed(() => {
+  if (hayMas.value) return `${operaciones.value.length} de ${total.value} operaciones`;
+  return operaciones.value.length === 1 ? '1 operación' : `${operaciones.value.length} operaciones`;
+});
+
+/** El botón «Ver más» puede desaparecer: el foco pasa a la primera operación nueva o a reintentar. */
+async function mostrarMas() {
+  const previas = operaciones.value.length;
+  await verMas();
+  await nextTick();
+  const destino = lista.value?.children[previas] ?? siguiente.value?.querySelector('button');
+  (destino as HTMLElement | null | undefined)?.focus();
+}
 </script>
 
 <template>
@@ -41,15 +71,28 @@ onMounted(buscar);
       </div>
       <template v-else>
         <p role="status" class="font-medium">
-          {{ operaciones.length === 1 ? '1 operación' : `${operaciones.length} operaciones` }}
+          {{ resumen }}
         </p>
-        <ul class="divide-y-2 divide-linea">
+        <ul ref="lista" class="divide-y-2 divide-linea">
           <FilaOperacion
             v-for="operacion in operaciones"
             :key="operacion.id"
             :operacion="operacion"
+            tabindex="-1"
           />
         </ul>
+        <div ref="siguiente">
+          <AvisoError v-if="errorMas" :mensaje="errorMas" reintentable @reintentar="mostrarMas" />
+          <button
+            v-else-if="hayMas"
+            type="button"
+            :disabled="cargandoMas"
+            class="mt-2 min-h-13 w-full cursor-pointer rounded-md border-2 border-tinta px-6 font-semibold transition-colors hover:bg-tinta hover:text-white disabled:cursor-default disabled:opacity-60"
+            @click="mostrarMas"
+          >
+            {{ cargandoMas ? 'Buscando…' : 'Ver más' }}
+          </button>
+        </div>
       </template>
     </div>
   </div>

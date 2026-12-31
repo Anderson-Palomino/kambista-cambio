@@ -10,13 +10,15 @@ Los pasos para levantarla están en el [README principal](../README.md).
 |---|---|---|
 | `POST /v1/auth/register` | Público | Registra un usuario con rol `user` |
 | `POST /v1/auth/login` | Público | Devuelve el `access_token` y los datos del usuario |
-| `GET /v1/exchange-rate` | Con token | Devuelve el tipo de cambio vigente, para cotizar antes de operar |
+| `GET /v1/exchange-rate` | Con token | Devuelve el tipo de cambio vigente, para cotizar antes de operar. Es un agregado al enunciado |
 | `POST /v1/transactions` | Con token | Cambia USD a PEN o PEN a USD |
 | `GET /v1/transactions/history` | Con token | Lista las operaciones entre `startDate` y `endDate` |
 
 La documentación completa está en `/docs` y el esquema OpenAPI, en `/docs-json`.
 
 Las fechas del historial usan el formato `YYYY-MM-DD` en hora de Lima, y el último día se incluye completo.
+
+El historial devuelve todo el rango. Para recibirlo por partes, agrega `page` (desde 1) y `limit` (hasta 100; 20 si solo envías `page`). El total de operaciones llega en la cabecera `X-Total-Count`.
 
 Todos los errores tienen el mismo formato:
 
@@ -85,7 +87,7 @@ El código se divide en tres contextos: `auth`, `tipo-cambio` y `transacciones`.
 - **Login.** Permite 5 intentos fallidos por email e IP cada 15 minutos. Responde igual si falla el email o la contraseña.
 - **Errores.** El dominio lanza errores propios, sin conocer HTTP. Un filtro los convierte en códigos de estado.
 - **NestJS 11.** La versión 12 se publica solo como ESM, lo que complica las pruebas con Jest.
-- **Endpoint adicional.** `GET /v1/exchange-rate` no está en el enunciado. Lo agregué porque, sin él, la web solo conocería el tipo de cambio después de operar.
+- **Endpoint adicional.** `GET /v1/exchange-rate` no está en el enunciado. Lo agregué porque, sin él, la web solo conocería el tipo de cambio después de operar y no podría cotizar en vivo. Usa el mismo tipo guardado que las operaciones y no cambia los endpoints pedidos.
 
 ### Límites conocidos
 

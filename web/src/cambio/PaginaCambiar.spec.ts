@@ -82,6 +82,20 @@ describe('pantalla de cambio', () => {
     expect((document.activeElement as HTMLElement).getAttribute('aria-invalid')).toBe('true');
   });
 
+  it('deja de consultar el tipo de cambio al ir a otra pantalla', async () => {
+    vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] });
+    const api = simularApi({
+      'GET /exchange-rate': () => [200, TIPO],
+      'GET /transactions/history': () => [200, []],
+    });
+    const { router } = await montarApp('/cambiar');
+    await router.push('/historial');
+    await asentar();
+    await vi.advanceTimersByTimeAsync(60_000);
+    vi.useRealTimers();
+    expect(api.a('GET /exchange-rate')).toHaveLength(1);
+  });
+
   it('no deja ir a otra pantalla mientras se registra la operación', async () => {
     simularApi({
       'GET /exchange-rate': () => [200, TIPO],

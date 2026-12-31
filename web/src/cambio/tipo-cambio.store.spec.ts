@@ -49,6 +49,43 @@ describe('tipo de cambio', () => {
     expect(api.llamadas).toHaveLength(2);
   });
 
+  it('conserva el tipo más nuevo aunque una consulta anterior responda después', async () => {
+    const respuestas: ((compra: number) => void)[] = [];
+    simularApi({
+      'GET /exchange-rate': () =>
+        new Promise((resolver) =>
+          respuestas.push((compra) => resolver([200, { ...TIPO, compra }])),
+        ),
+    });
+    const store = useTipoCambioStore();
+    const consultas = [store.cargar(), store.cargar()];
+    respuestas[1](3.9);
+    await consultas[1];
+    respuestas[0](3.1);
+    await consultas[0];
+    expect(store.tipo?.compra).toBe(3.9);
+  });
+
+  it('usa el tipo de una consulta lenta si la más nueva falló', async () => {
+    let responder: (respuesta: [number, unknown]) => void = () => {};
+    let primera = true;
+    simularApi({
+      'GET /exchange-rate': () => {
+        if (!primera) return [503, { codigo: 'X', mensaje: 'Todavía no hay' }];
+        primera = false;
+        return new Promise((resolver) => (responder = resolver));
+      },
+    });
+    const store = useTipoCambioStore();
+    const lenta = store.cargar();
+    await store.cargar();
+    expect(store.estado).toBe('error');
+    responder([200, TIPO]);
+    await lenta;
+    expect(store.estado).toBe('listo');
+    expect(store.tipo).toEqual(TIPO);
+  });
+
   it('muestra un error si nunca hubo tipo, pero conserva el último si ya lo había', async () => {
     let disponible = false;
     simularApi({

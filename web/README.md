@@ -62,6 +62,8 @@ src/
 - **La cotización es referencial.** La web calcula con `decimal.js` y las mismas reglas de la API para responder al instante. El monto definitivo es el que devuelve la API al registrar la operación, y la web avisa si el tipo de cambio varió.
 - **El tipo de cambio se actualiza cada 30 segundos**, el mismo ritmo de la API. La consulta se pausa si la pestaña está oculta. Si una actualización falla, se sigue cotizando con el último tipo recibido.
 - **No se repite una operación a ciegas.** Si se corta la conexión al confirmar, la operación pudo haberse registrado. La web lo dice y lleva al historial. En producción agregaría una clave de idempotencia en la API.
+- **No se convierte un monto de otra moneda en silencio.** Si se pega `US$ 100` con soles elegidos, la web pide revisar la moneda y no cotiza.
+- **El historial llega de 20 en 20.** El botón «Ver más» trae la página siguiente del mismo rango, sin repetir operaciones si se registró otra entre medio.
 - **El token se guarda en `sessionStorage`.** Resiste una recarga y se borra al cerrar la pestaña, pero un script malicioso podría leerlo. En producción usaría una cookie `HttpOnly`.
 - **Las fechas usan la hora de Lima**, sin importar la zona horaria del dispositivo.
 - **Accesibilidad:** los errores están unidos a su campo y reciben el foco, el resultado se anuncia a lectores de pantalla y las animaciones se desactivan con `prefers-reduced-motion`.

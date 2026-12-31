@@ -67,7 +67,40 @@ describe('historial', () => {
     await campo(app, 'Hasta').setValue('2026-11-30');
     await app.get('form').trigger('submit');
     await asentar();
-    expect(api.llamadas[1].query.toString()).toBe('startDate=2026-11-01&endDate=2026-11-30');
+    expect(api.llamadas[1].query.toString()).toBe(
+      'startDate=2026-11-01&endDate=2026-11-30&page=1&limit=20',
+    );
+  });
+
+  it('muestra cuántas faltan y lleva el foco a la primera nueva al ver más', async () => {
+    simularApi({
+      [RUTA]: ({ query }) => [
+        200,
+        Array.from({ length: query.get('page') === '1' ? 20 : 1 }, (_, i) => ({
+          ...OPERACION,
+          id: `op-${query.get('page')}-${i}`,
+        })),
+        { 'X-Total-Count': '21' },
+      ],
+    });
+    const { app } = await montarApp('/historial');
+    expect(app.text()).toContain('20 de 21 operaciones');
+    await boton(app, 'Ver más').trigger('click');
+    await asentar();
+    expect(app.text()).toContain('21 operaciones');
+    expect(app.findAll('button').some((b) => b.text() === 'Ver más')).toBe(false);
+    expect(document.activeElement).toBe(app.findAll('main li')[20].element);
+  });
+
+  it('si falla al ver más, lleva el foco al botón para reintentar', async () => {
+    simularApi({
+      [RUTA]: ({ query }) =>
+        query.get('page') === '1' ? [200, [OPERACION], { 'X-Total-Count': '21' }] : [500, {}],
+    });
+    const { app } = await montarApp('/historial');
+    await boton(app, 'Ver más').trigger('click');
+    await asentar();
+    expect(document.activeElement).toBe(boton(app, 'Intentar otra vez').element);
   });
 
   it('señala un rango invertido junto a las fechas', async () => {

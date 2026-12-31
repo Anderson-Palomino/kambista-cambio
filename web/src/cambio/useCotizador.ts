@@ -31,8 +31,10 @@ export function useCotizador() {
     origen.value === destino.value ? 'Elige dos monedas distintas' : '',
   );
 
+  const validacion = computed(() => validarMonto(textoMonto.value, origen.value));
+
   const cotizacion = computed(() => {
-    const resultado = validarMonto(textoMonto.value);
+    const resultado = validacion.value;
     if ('error' in resultado || errorMonedas.value || !tipoCambio.tipo) return null;
     return {
       monto: resultado.monto,
@@ -43,20 +45,25 @@ export function useCotizador() {
   const recibe = computed<Decimal | null>(() => cotizacion.value?.recibe ?? null);
 
   const problemaMonto = computed(() => {
-    const resultado = validarMonto(textoMonto.value);
+    const resultado = validacion.value;
     if ('error' in resultado) return resultado.error;
     return recibe.value?.isZero() ? 'El monto es muy pequeño: recibirías 0.00' : '';
   });
 
-  /** Se muestra al salir del campo o al enviar, no mientras se escribe por primera vez. */
-  const errorMonto = computed(() => (revisarMonto.value ? problemaMonto.value : ''));
+  /**
+   * Se muestra al salir del campo o al enviar, no mientras se escribe por primera vez.
+   * La moneda distinta se avisa enseguida: no es un monto a medio escribir.
+   */
+  const errorMonto = computed(() =>
+    revisarMonto.value || 'monedaDistinta' in validacion.value ? problemaMonto.value : '',
+  );
 
   const listo = computed(() => cotizacion.value !== null && !problemaMonto.value);
 
   function salirDelMonto(): void {
     if (!textoMonto.value.trim()) return;
     revisarMonto.value = true;
-    const resultado = validarMonto(textoMonto.value);
+    const resultado = validacion.value;
     if ('monto' in resultado) textoMonto.value = formatearCifra(resultado.monto);
   }
 

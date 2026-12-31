@@ -2,6 +2,7 @@
 import { RouterLink, RouterView, useRouter } from 'vue-router';
 import { useSesionStore } from '@/auth/sesion.store';
 import MarcaVuelto from '@/shared/componentes/MarcaVuelto.vue';
+import PiePrueba from '@/shared/componentes/PiePrueba.vue';
 
 const sesion = useSesionStore();
 const router = useRouter();
@@ -41,5 +42,6 @@ function salir() {
     <main class="flex-1">
       <RouterView />
     </main>
+    <PiePrueba />
   </div>
 </template>

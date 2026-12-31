@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import MarcaVuelto from '@/shared/componentes/MarcaVuelto.vue';
+import PiePrueba from '@/shared/componentes/PiePrueba.vue';
 
 defineProps<{ titulo: string }>();
 </script>
@@ -16,10 +17,15 @@ defineProps<{ titulo: string }>();
         Y tus dólares, en soles.
       </p>
     </div>
-    <main class="mx-auto flex w-full max-w-md flex-col px-4 py-8 sm:px-6 lg:justify-center">
-      <MarcaVuelto />
-      <h1 class="mt-8 mb-6 text-4xl font-extrabold">{{ titulo }}</h1>
-      <slot />
-    </main>
+    <div class="flex flex-col">
+      <main
+        class="mx-auto flex w-full max-w-md flex-1 flex-col px-4 py-8 sm:px-6 lg:justify-center"
+      >
+        <MarcaVuelto />
+        <h1 class="mt-8 mb-6 text-4xl font-extrabold">{{ titulo }}</h1>
+        <slot />
+      </main>
+      <PiePrueba />
+    </div>
   </div>
 </template>
