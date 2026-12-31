@@ -4,10 +4,10 @@ Aplicación para cambiar soles y dólares con el tipo de cambio de SUNAT. Una pe
 
 Es un monorepo con dos partes:
 
-| Carpeta | Contenido | Estado |
-|---|---|---|
-| [`api/`](api/README.md) | API con NestJS, TypeScript y MongoDB | Terminada |
-| `web/` | Página web con Vue 3, Pinia y Tailwind CSS | En construcción |
+| Carpeta | Contenido |
+|---|---|
+| [`api/`](api/README.md) | API con NestJS, TypeScript y MongoDB |
+| [`web/`](web/README.md) | Página web con Vue 3, Pinia y Tailwind CSS |
 
 ## Requisitos previos
 
@@ -38,7 +38,18 @@ Es un monorepo con dos partes:
    npm run start:dev
    ```
 
-4. Abre <http://localhost:3000/docs> para probarla desde Swagger.
+   Swagger queda disponible en <http://localhost:3000/docs>.
+
+4. En otra terminal, desde la raíz, instala e inicia la web:
+
+   ```bash
+   cd web
+   npm install
+   cp .env.example .env
+   npm run dev
+   ```
+
+   Abre <http://localhost:5173>, crea una cuenta y haz un cambio.
 
 5. Para probar el rol `admin`, crea el usuario desde otra terminal, en `api/`:
 
@@ -50,7 +61,7 @@ Es un monorepo con dos partes:
 
 Para detener MongoDB, ejecuta `docker compose down` en la raíz. Los datos se conservan.
 
-Las variables de entorno, las pruebas y las decisiones de arquitectura están en el [README de la API](api/README.md).
+Las variables de entorno, las pruebas y las decisiones de arquitectura están en el [README de la API](api/README.md) y en el [README de la web](web/README.md).
 
 ## Observación de negocio
 
@@ -66,4 +77,4 @@ Usé Claude Code como asistente durante todo el desarrollo.
 
 - **Qué hizo la IA:** propuso el diseño y el plan, y escribió la mayor parte del código, las pruebas y la documentación a partir de mis indicaciones.
 - **Qué decidí yo:** el stack, la arquitectura, el alcance y las reglas de trabajo. Revisé y aprobé el diseño y el plan antes de que se escribiera código. Ambos están en [`docs/superpowers`](docs/superpowers).
-- **Cómo se validó:** cada caso de uso comenzó con una prueba que fallaba. Además hay pruebas de integración con MongoDB, una prueba del flujo completo y una verificación manual con el proveedor real.
+- **Cómo se validó:** cada caso de uso comenzó con una prueba que fallaba. Además hay pruebas de integración con MongoDB, una prueba del flujo completo y una verificación manual con el proveedor real. La web se revisó en Chrome, en tamaño de escritorio y de celular, conectada a la API.
