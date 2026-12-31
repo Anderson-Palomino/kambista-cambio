@@ -87,10 +87,18 @@ describe('Transacciones', () => {
         monedaOrigen: 'USD',
         monedaDestino: 'PEN',
         monto: 50.5,
-        montoCambiado: 188.82,
-        tipoCambio: 3.739,
+        montoCambiado: 188.52,
+        tipoCambio: 3.733,
         fecha: expect.stringMatching(/^\d{4}-\d{2}-\d{2}T.*Z$/),
       });
+    });
+
+    it('divide entre la venta de PEN a USD e informa ese valor', async () => {
+      const respuesta = await cambiar(
+        { monedaOrigen: 'PEN', monedaDestino: 'USD', monto: 100 },
+        admin.token,
+      );
+      expect(respuesta.body).toMatchObject({ montoCambiado: 26.75, tipoCambio: 3.739 });
     });
 
     it.each([

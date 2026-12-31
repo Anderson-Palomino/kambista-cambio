@@ -9,8 +9,8 @@ const operacion = (cambio = {}) => ({
   monedaOrigen: 'USD',
   monedaDestino: 'PEN',
   monto: 100,
-  montoCambiado: 373.9,
-  tipoCambio: 3.739,
+  montoCambiado: 373.3,
+  tipoCambio: 3.733,
   fecha: '2026-12-31T15:00:00.000Z',
   ...cambio,
 });
@@ -36,9 +36,9 @@ describe('useCotizador', () => {
   it('cotiza mientras se escribe, sin llamar a la API', () => {
     const api = simularApi({});
     const c = cotizador();
-    expect(c.recibe.value?.toFixed(2)).toBe('373.90');
+    expect(c.recibe.value?.toFixed(2)).toBe('373.30');
     c.textoMonto.value = '200';
-    expect(c.recibe.value?.toFixed(2)).toBe('747.80');
+    expect(c.recibe.value?.toFixed(2)).toBe('746.60');
     expect(api.llamadas).toHaveLength(0);
   });
 
@@ -46,7 +46,7 @@ describe('useCotizador', () => {
     const c = cotizador();
     c.invertir();
     expect([c.origen.value, c.destino.value, c.textoMonto.value]).toEqual(['PEN', 'USD', '100']);
-    expect(c.recibe.value?.toFixed(2)).toBe('26.79');
+    expect(c.recibe.value?.toFixed(2)).toBe('26.75');
   });
 
   it('avisa si las monedas son iguales y no cotiza', () => {
@@ -79,7 +79,7 @@ describe('useCotizador', () => {
 
     c.invertir();
     expect(c.errorMonto.value).toBe('');
-    expect(c.recibe.value?.toFixed(2)).toBe('26.79');
+    expect(c.recibe.value?.toFixed(2)).toBe('26.75');
   });
 
   it('ordena el monto al salir del campo', () => {

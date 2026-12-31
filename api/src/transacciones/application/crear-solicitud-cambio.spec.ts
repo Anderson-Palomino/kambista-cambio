@@ -29,8 +29,8 @@ describe('CrearSolicitudCambio', () => {
       monedaOrigen: 'USD',
       monedaDestino: 'PEN',
       monto: 100,
-      montoCambiado: 373.9,
-      tipoCambio: 3.739,
+      montoCambiado: 373.3,
+      tipoCambio: 3.733,
       fecha: '2026-12-30T15:00:00.000Z',
     });
     expect(solicitudes.guardadas[0].usuarioId).toBe('usuario-1');
