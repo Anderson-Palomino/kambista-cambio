@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, useTemplateRef } from 'vue';
-import { RouterLink } from 'vue-router';
+import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue';
+import { onBeforeRouteLeave, RouterLink } from 'vue-router';
+import { useSesionStore } from '@/auth/sesion.store';
 import AvisoError from '@/shared/componentes/AvisoError.vue';
 import BotonPrincipal from '@/shared/componentes/BotonPrincipal.vue';
 import { formatearMonto } from '@/shared/dinero';
@@ -36,6 +37,16 @@ const {
   otraOperacion,
 } = useCotizador();
 
+// Salir a mitad del envío perdería el resultado, y la persona podría repetir la operación.
+// Si la sesión terminó, sí se puede salir.
+const sesion = useSesionStore();
+const quisoSalir = ref(false);
+onBeforeRouteLeave(() => {
+  if (!enviando.value || !sesion.autenticado) return true;
+  quisoSalir.value = true;
+  return false;
+});
+
 const formulario = useTemplateRef<HTMLFormElement>('formulario');
 
 const valorDolar = computed(() => {
@@ -55,6 +66,7 @@ const anuncio = useTextoPausado(() =>
 );
 
 async function enviar() {
+  quisoSalir.value = false;
   await confirmar();
   if (errorMonto.value || errorMonedas.value) await enfocarPrimerError(formulario.value);
 }
@@ -112,6 +124,9 @@ async function enviar() {
             >Ver historial</RouterLink
           >
         </AvisoError>
+        <p v-if="enviando && quisoSalir" role="status" class="mb-4 font-medium">
+          Espera un momento: estamos registrando tu operación
+        </p>
         <BotonPrincipal :cargando="enviando" :disabled="!tipoCambio.tipo">
           {{ textoBoton }}
         </BotonPrincipal>

@@ -81,4 +81,30 @@ describe('pantalla de cambio', () => {
     await asentar();
     expect((document.activeElement as HTMLElement).getAttribute('aria-invalid')).toBe('true');
   });
+
+  it('no deja ir a otra pantalla mientras se registra la operación', async () => {
+    simularApi({
+      'GET /exchange-rate': () => [200, TIPO],
+      'POST /transactions': () => new Promise(() => {}),
+    });
+    const { app, router } = await montarApp('/cambiar');
+    await campo(app, 'Envías').setValue('100');
+    await app.get('form').trigger('submit');
+    await router.push('/historial');
+    await asentar();
+    expect(router.currentRoute.value.path).toBe('/cambiar');
+    expect(app.text()).toContain('Espera un momento: estamos registrando tu operación');
+  });
+
+  it('si la sesión vence al registrar, lleva al ingreso y recuerda la pantalla', async () => {
+    simularApi({
+      'GET /exchange-rate': () => [200, TIPO],
+      'POST /transactions': () => [401, { codigo: 'NO_AUTENTICADO', mensaje: 'Inicia sesión' }],
+    });
+    const { app, router } = await montarApp('/cambiar');
+    await campo(app, 'Envías').setValue('100');
+    await app.get('form').trigger('submit');
+    await asentar();
+    expect(router.currentRoute.value.fullPath).toBe('/ingresar?volver=/cambiar');
+  });
 });

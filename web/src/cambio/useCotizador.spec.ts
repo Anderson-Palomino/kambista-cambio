@@ -112,12 +112,15 @@ describe('useCotizador', () => {
     expect(c.tipoVario.value).toBe(true);
   });
 
-  it.each([502, 504])('ante un %i no asegura que la operación haya fallado', async (estado) => {
-    simularApi({ 'POST /transactions': () => [estado, {}] });
-    const c = cotizador();
-    await c.confirmar();
-    expect(c.resultadoIncierto.value).toBe(true);
-  });
+  it.each([201, 500, 502, 503, 504])(
+    'ante un %i no asegura que la operación haya fallado',
+    async (estado) => {
+      simularApi({ 'POST /transactions': () => [estado, undefined] });
+      const c = cotizador();
+      await c.confirmar();
+      expect(c.resultadoIncierto.value).toBe(true);
+    },
+  );
 
   it('sin respuesta pide revisar el historial antes de repetir', async () => {
     simularApi({ 'POST /transactions': () => Promise.reject(new TypeError('sin red')) });
@@ -136,6 +139,19 @@ describe('useCotizador', () => {
     const c = cotizador();
     await c.confirmar();
     expect(c.errorEnvio.value).toBe('Monto inválido');
+    expect(c.resultadoIncierto.value).toBe(false);
+  });
+
+  it('si aún no hay tipo de cambio, la operación no se registró y puede repetirse', async () => {
+    simularApi({
+      'POST /transactions': () => [
+        503,
+        { codigo: 'TIPO_CAMBIO_NO_DISPONIBLE', mensaje: 'Todavía no hay un tipo de cambio' },
+      ],
+    });
+    const c = cotizador();
+    await c.confirmar();
+    expect(c.errorEnvio.value).toBe('Todavía no hay un tipo de cambio');
     expect(c.resultadoIncierto.value).toBe(false);
   });
 

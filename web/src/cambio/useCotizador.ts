@@ -5,8 +5,13 @@ import { cotizar, formatearCifra, type Moneda, validarMonto } from '@/shared/din
 import { crearOperacion, type Operacion } from './cambio.api';
 import { useTipoCambioStore } from './tipo-cambio.store';
 
-/** Sin respuesta, o con un intermediario caído, la API pudo haber registrado la operación. */
-const ESTADOS_INCIERTOS = [0, 502, 504];
+/** Solo un rechazo de la API asegura que la operación no se registró. */
+function fueRechazada(error: unknown): boolean {
+  return (
+    error instanceof ErrorApi &&
+    ((error.estado >= 400 && error.estado < 500) || error.codigo === 'TIPO_CAMBIO_NO_DISPONIBLE')
+  );
+}
 
 export function useCotizador() {
   const tipoCambio = useTipoCambioStore();
@@ -77,8 +82,7 @@ export function useCotizador() {
       operacion.value = creada;
       tipoVario.value = creada.tipoCambio !== tipoAplicado;
     } catch (error) {
-      resultadoIncierto.value =
-        error instanceof ErrorApi && ESTADOS_INCIERTOS.includes(error.estado);
+      resultadoIncierto.value = !fueRechazada(error);
       errorEnvio.value = resultadoIncierto.value
         ? 'No sabemos si la operación se registró. Revisa tu historial antes de repetirla'
         : mensajeDe(error);
