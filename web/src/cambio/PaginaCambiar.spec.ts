@@ -1,0 +1,84 @@
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { asentar, boton, campo, guardarSesion, montarApp, simularApi } from '@/pruebas/montar-app';
+
+const TIPO = { compra: 3.5, venta: 3.506, fecha: '2026-12-31' };
+
+describe('pantalla de cambio', () => {
+  beforeEach(() => {
+    sessionStorage.clear();
+    guardarSesion();
+  });
+
+  it('informa que está consultando el tipo de cambio', async () => {
+    simularApi({ 'GET /exchange-rate': () => new Promise(() => {}) });
+    const { app } = await montarApp('/cambiar');
+    expect(app.text()).toContain('Consultando el tipo de cambio');
+    expect(boton(app, 'Cambiar').element.disabled).toBe(true);
+  });
+
+  it('permite reintentar si no pudo consultarlo', async () => {
+    let falla = true;
+    simularApi({
+      'GET /exchange-rate': () =>
+        falla ? [503, { codigo: 'X', mensaje: 'Todavía no hay un tipo de cambio' }] : [200, TIPO],
+    });
+    const { app } = await montarApp('/cambiar');
+    expect(app.get('[role="alert"]').text()).toContain('Todavía no hay un tipo de cambio');
+    falla = false;
+    await boton(app, 'Intentar otra vez').trigger('click');
+    await asentar();
+    expect(app.text()).toContain('1 dólar = S/ 3.500');
+  });
+
+  it('cotiza, registra la operación y permite hacer otra', async () => {
+    const api = simularApi({
+      'GET /exchange-rate': () => [200, TIPO],
+      'POST /transactions': () => [
+        201,
+        {
+          id: 'op-1',
+          monedaOrigen: 'PEN',
+          monedaDestino: 'USD',
+          monto: 1000,
+          montoCambiado: 285.71,
+          tipoCambio: 3.5,
+          fecha: '2026-12-31T15:00:00.000Z',
+        },
+      ],
+    });
+    const { app } = await montarApp('/cambiar');
+    await campo(app, 'Envías').setValue('1000');
+    await vi.waitFor(() =>
+      expect(app.get('[aria-live="polite"]').text()).toBe('Recibes US$ 285.71'),
+    );
+    await boton(app, 'Cambiar S/ 1,000.00').trigger('submit');
+    await asentar();
+    expect(api.a('POST /transactions')).toHaveLength(1);
+    expect(app.get('h1').text()).toBe('Cambio registrado');
+    expect(document.activeElement).toBe(app.get('h1').element);
+    expect(app.text()).toContain('US$ 285.71');
+    await boton(app, 'Hacer otro cambio').trigger('click');
+    expect(campo(app, 'Envías').element.value).toBe('');
+  });
+
+  it('invierte las monedas con un botón', async () => {
+    simularApi({ 'GET /exchange-rate': () => [200, TIPO] });
+    const { app } = await montarApp('/cambiar');
+    const monedas = () => app.findAll('select').map((s) => (s.element as HTMLSelectElement).value);
+    expect(monedas()).toEqual(['PEN', 'USD']);
+    await app.get('button[aria-label="Invertir monedas"]').trigger('click');
+    expect(monedas()).toEqual(['USD', 'PEN']);
+    expect(app.text()).toContain('1 dólar = S/ 3.506');
+  });
+
+  it('muestra el error de monedas iguales y enfoca el campo al intentar enviar', async () => {
+    simularApi({ 'GET /exchange-rate': () => [200, TIPO] });
+    const { app } = await montarApp('/cambiar');
+    await campo(app, 'Envías').setValue('100');
+    await app.findAll('select')[1].setValue('PEN');
+    expect(app.text()).toContain('Elige dos monedas distintas');
+    await app.get('form').trigger('submit');
+    await asentar();
+    expect((document.activeElement as HTMLElement).getAttribute('aria-invalid')).toBe('true');
+  });
+});
