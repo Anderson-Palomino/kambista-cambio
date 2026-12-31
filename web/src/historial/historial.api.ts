@@ -1,5 +1,9 @@
 import type { Operacion } from '@/cambio/cambio.api';
-import { pedir } from '@/shared/api/cliente';
+import { pedirPagina } from '@/shared/api/cliente';
 
-export const consultarHistorial = (startDate: string, endDate: string) =>
-  pedir<Operacion[]>('/transactions/history', { query: { startDate, endDate } });
+export const POR_PAGINA = 20;
+
+export const consultarHistorial = (startDate: string, endDate: string, pagina: number) =>
+  pedirPagina<Operacion>('/transactions/history', {
+    query: { startDate, endDate, page: String(pagina), limit: String(POR_PAGINA) },
+  });
