@@ -1,0 +1,46 @@
+@import '@fontsource-variable/archivo/wdth.css';
+@import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Archivo Variable', system-ui, sans-serif;
+  --color-soles: #ffc21a;
+  --color-dolares: #0e4d3a;
+  --color-tinta: #17211c;
+  --color-tinta-suave: #4b5750;
+  --color-linea: #c9d1cc;
+  --color-error: #b3261e;
+}
+
+@layer base {
+  body {
+    @apply bg-white font-sans text-tinta antialiased;
+  }
+
+  h1,
+  h2 {
+    font-stretch: 88%;
+    text-wrap: balance;
+  }
+
+  a,
+  button,
+  input,
+  select {
+    /* El borde blanco separa el foco de cualquier fondo, sea mostaza, verde o blanco. */
+    &:focus-visible {
+      outline: 3px solid var(--color-tinta);
+      outline-offset: 2px;
+      box-shadow: 0 0 0 2px white;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
