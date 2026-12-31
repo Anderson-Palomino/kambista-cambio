@@ -27,7 +27,7 @@ describe('pantalla de cambio', () => {
     falla = false;
     await boton(app, 'Intentar otra vez').trigger('click');
     await asentar();
-    expect(app.text()).toContain('1 dólar = S/ 3.500');
+    expect(app.text()).toContain('1 dólar = S/ 3.506');
   });
 
   it('cotiza, registra la operación y permite hacer otra', async () => {
@@ -40,8 +40,8 @@ describe('pantalla de cambio', () => {
           monedaOrigen: 'PEN',
           monedaDestino: 'USD',
           monto: 1000,
-          montoCambiado: 285.71,
-          tipoCambio: 3.5,
+          montoCambiado: 285.23,
+          tipoCambio: 3.506,
           fecha: '2026-12-31T15:00:00.000Z',
         },
       ],
@@ -49,14 +49,14 @@ describe('pantalla de cambio', () => {
     const { app } = await montarApp('/cambiar');
     await campo(app, 'Envías').setValue('1000');
     await vi.waitFor(() =>
-      expect(app.get('[aria-live="polite"]').text()).toBe('Recibes US$ 285.71'),
+      expect(app.get('[aria-live="polite"]').text()).toBe('Recibes US$ 285.23'),
     );
     await boton(app, 'Cambiar S/ 1,000.00').trigger('submit');
     await asentar();
     expect(api.a('POST /transactions')).toHaveLength(1);
     expect(app.get('h1').text()).toBe('Cambio registrado');
     expect(document.activeElement).toBe(app.get('h1').element);
-    expect(app.text()).toContain('US$ 285.71');
+    expect(app.text()).toContain('US$ 285.23');
     await boton(app, 'Hacer otro cambio').trigger('click');
     expect(campo(app, 'Envías').element.value).toBe('');
   });
@@ -68,7 +68,7 @@ describe('pantalla de cambio', () => {
     expect(monedas()).toEqual(['PEN', 'USD']);
     await app.get('button[aria-label="Invertir monedas"]').trigger('click');
     expect(monedas()).toEqual(['USD', 'PEN']);
-    expect(app.text()).toContain('1 dólar = S/ 3.506');
+    expect(app.text()).toContain('1 dólar = S/ 3.500');
   });
 
   it('muestra el error de monedas iguales y enfoca el campo al intentar enviar', async () => {

@@ -15,8 +15,8 @@ const OPERACION = {
   monedaOrigen: 'PEN',
   monedaDestino: 'USD',
   monto: 1000,
-  montoCambiado: 285.71,
-  tipoCambio: 3.5,
+  montoCambiado: 285.23,
+  tipoCambio: 3.506,
   fecha: '2026-12-31T04:30:00.000Z',
 };
 
@@ -31,8 +31,8 @@ describe('historial', () => {
     const { app } = await montarApp('/historial');
     const fila = app.get('main li').text();
     expect(fila).toContain('S/ 1,000.00');
-    expect(fila).toContain('US$ 285.71');
-    expect(fila).toContain('3.500');
+    expect(fila).toContain('US$ 285.23');
+    expect(fila).toContain('3.506');
     expect(fila).toMatch(/30 dic/);
   });
 

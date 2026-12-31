@@ -51,7 +51,7 @@ const formulario = useTemplateRef<HTMLFormElement>('formulario');
 
 const valorDolar = computed(() => {
   const { tipo } = tipoCambio;
-  return tipo ? (origen.value === 'USD' ? tipo.venta : tipo.compra).toFixed(3) : '';
+  return tipo ? (origen.value === 'USD' ? tipo.compra : tipo.venta).toFixed(3) : '';
 });
 
 const textoBoton = computed(() => {

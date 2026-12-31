@@ -60,20 +60,20 @@ describe('validarMonto con el símbolo de una moneda', () => {
 describe('cotizar', () => {
   const tipo = { compra: 3.733, venta: 3.739 };
 
-  it('multiplica por la venta de USD a PEN', () => {
+  it('multiplica por la compra de USD a PEN', () => {
     const { recibe, tipoAplicado } = cotizar(new Decimal(100), 'USD', tipo);
-    expect(recibe.toFixed(2)).toBe('373.90');
-    expect(tipoAplicado).toBe(3.739);
-  });
-
-  it('divide entre la compra de PEN a USD', () => {
-    const { recibe, tipoAplicado } = cotizar(new Decimal(100), 'PEN', tipo);
-    expect(recibe.toFixed(2)).toBe('26.79');
+    expect(recibe.toFixed(2)).toBe('373.30');
     expect(tipoAplicado).toBe(3.733);
   });
 
+  it('divide entre la venta de PEN a USD', () => {
+    const { recibe, tipoAplicado } = cotizar(new Decimal(100), 'PEN', tipo);
+    expect(recibe.toFixed(2)).toBe('26.75');
+    expect(tipoAplicado).toBe(3.739);
+  });
+
   it('redondea la mitad hacia arriba, igual que la API', () => {
-    const { recibe } = cotizar(new Decimal(1), 'USD', { compra: 3.5, venta: 3.505 });
+    const { recibe } = cotizar(new Decimal(1), 'USD', { compra: 3.505, venta: 3.51 });
     expect(recibe.toFixed(2)).toBe('3.51');
   });
 });

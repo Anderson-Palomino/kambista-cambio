@@ -51,7 +51,7 @@ export function cotizar(
   tipo: { compra: number; venta: number },
 ): { recibe: Decimal; tipoAplicado: number } {
   const vendeDolares = origen === 'USD';
-  const tipoAplicado = vendeDolares ? tipo.venta : tipo.compra;
+  const tipoAplicado = vendeDolares ? tipo.compra : tipo.venta;
   const recibe = vendeDolares ? monto.times(tipoAplicado) : monto.dividedBy(tipoAplicado);
   return { recibe: recibe.toDecimalPlaces(2, Decimal.ROUND_HALF_UP), tipoAplicado };
 }
