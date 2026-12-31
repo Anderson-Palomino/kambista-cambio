@@ -95,9 +95,19 @@ La web lo necesita para mostrar cuánto recibirá la persona mientras escribe el
 
 ## Observación de negocio
 
-La API aplica las fórmulas del enunciado: multiplica por `venta` de USD a PEN y divide entre `compra` de PEN a USD.
+La API sigue la versión 2 del enunciado: multiplica por `compra` de USD a PEN y divide entre `venta` de PEN a USD. Es la convención de una casa de cambio, que compra dólares a un precio y los vende a otro mayor.
 
-En una casa de cambio, `compra` suele ser el precio al que la empresa recibe dólares y `venta`, el precio al que los entrega. Con esa convención, los dos valores se usarían al revés. Puede que el enunciado los defina desde el punto de vista del cliente, así que lo respeté y dejé la regla en un solo lugar: `SolicitudCambio.crear`. Antes de operar con dinero real, confirmaría la convención con el equipo de negocio.
+La primera versión usaba los dos valores al revés, y aquí lo había señalado como punto por confirmar. Como la regla de la API vive en un solo lugar, `SolicitudCambio.crear`, adoptar la versión 2 fue un cambio pequeño.
+
+## Puntos que el enunciado deja abiertos
+
+| Punto | Decisión | Por qué |
+|---|---|---|
+| Redondeo | 2 decimales, con la mitad hacia arriba. Se rechaza un cambio que daría 0.00 | Es el redondeo que la gente espera, y nadie entrega dinero a cambio de nada |
+| Zona horaria | Los días del historial se cuentan en hora de Lima. Las respuestas llevan la fecha y hora en UTC | Los usuarios están en Perú, y UTC no es ambiguo entre sistemas |
+| Formato de fechas | `startDate` y `endDate` usan `YYYY-MM-DD`, y el último día se incluye completo | Es lo que se espera al elegir un rango de días |
+| Contraseña | Mínimo 8 caracteres y máximo 72 bytes, sin exigir símbolos | La longitud protege más que las combinaciones forzadas, y bcrypt ignora lo que pasa de 72 bytes |
+| Paginación | `page` y `limit` son opcionales. Sin ellos se devuelve el array completo | La versión 2 permite cambiar el formato, pero no hizo falta: el total va en la cabecera `X-Total-Count` |
 
 ## Uso de IA
 

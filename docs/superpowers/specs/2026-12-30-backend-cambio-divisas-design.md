@@ -58,7 +58,7 @@ api/src/
 4. `startDate` y `endDate` usan `YYYY-MM-DD` en hora de Lima, con el día final incluido.
 5. El `userId` que envía un `user` se ignora. Un `admin` recibe 404 si ese usuario no existe.
 6. Un `admin` también puede operar.
-7. Se usan las fórmulas del enunciado: USD a PEN = monto × venta; PEN a USD = monto ÷ compra. El README incluirá, con tacto, una observación de negocio: desde la perspectiva de una casa de cambio se suele aplicar compra al recibir dólares y venta al entregarlos, por lo que convendría confirmar la convención.
+7. Se usan las fórmulas del enunciado: USD a PEN = monto × venta; PEN a USD = monto ÷ compra. El README incluirá, con tacto, una observación de negocio: desde la perspectiva de una casa de cambio se suele aplicar compra al recibir dólares y venta al entregarlos, por lo que convendría confirmar la convención. **Actualización del 2026-12-31:** la v2 del enunciado adopta esa convención. Ahora USD a PEN = monto × compra y PEN a USD = monto ÷ venta.
 8. Si sobra tiempo, `page` y `limit` son opcionales y el total va en cabeceras. El cuerpo sigue siendo un array.
 9. Refresh tokens y logging estructurado quedan fuera.
 10. `npm run seed:admin` crea el administrador desde variables de entorno, porque ningún endpoint asigna ese rol.
