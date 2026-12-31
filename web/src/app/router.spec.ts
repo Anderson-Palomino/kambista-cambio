@@ -44,6 +44,16 @@ describe('rutas protegidas', () => {
     },
   );
 
+  it.each(['/ingresar', '/registro', '/cambiar', '/historial'])(
+    'muestra el pie de la prueba en %s',
+    async (ruta) => {
+      if (ruta === '/cambiar' || ruta === '/historial') guardarSesion();
+      simularApi({ 'GET /exchange-rate': tipo, 'GET /transactions/history': () => [200, []] });
+      const { app } = await montarApp(ruta);
+      expect(app.get('footer').text()).toBe('Prueba técnica para Kambista');
+    },
+  );
+
   it.each(['/cambiar', '/historial'])('permite salir desde %s', async (ruta) => {
     guardarSesion();
     simularApi({ 'GET /exchange-rate': tipo, 'GET /transactions/history': () => [200, []] });
