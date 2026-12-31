@@ -2,6 +2,7 @@ import { INestApplication, ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { configurarSwagger } from './shared/interfaces/configurar-swagger';
 import { DomainErrorFilter } from './shared/interfaces/domain-error.filter';
+import { TextoValidoPipe } from './shared/interfaces/texto-valido.pipe';
 
 /** Configuración HTTP compartida por el servidor real y las pruebas de integración. */
 export function configurarApp(app: INestApplication): void {
@@ -11,7 +12,10 @@ export function configurarApp(app: INestApplication): void {
     origin: config.getOrThrow<string[]>('CORS_ORIGINS'),
     exposedHeaders: ['Retry-After'],
   });
-  app.useGlobalPipes(new ValidationPipe({ whitelist: true, transform: true }));
+  app.useGlobalPipes(
+    new TextoValidoPipe(),
+    new ValidationPipe({ whitelist: true, transform: true }),
+  );
   app.useGlobalFilters(new DomainErrorFilter());
   configurarSwagger(app);
 }

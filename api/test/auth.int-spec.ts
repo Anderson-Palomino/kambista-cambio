@@ -118,6 +118,30 @@ describe('Autenticación', () => {
     });
   });
 
+  describe('Unicode mal formado', () => {
+    // Medio emoji: JSON lo admite, pero no es un texto que se pueda guardar.
+    const roto = String.fromCharCode(0xd800);
+
+    it.each([
+      ['registro', 'email', { ...juan, email: `juan${roto}@example.com` }],
+      ['registro', 'password', { ...juan, password: `contraseña${roto}` }],
+      ['login', 'email', { email: `juan${roto}@example.com`, password: juan.password }],
+      ['login', 'password', { email: juan.email, password: `contraseña${roto}` }],
+    ])('en el %s responde 400 y nombra el campo %s', async (accion, campo, cuerpo) => {
+      const respuesta = await (accion === 'login' ? entrar(cuerpo) : registrar(cuerpo));
+      expect(respuesta.status).toBe(400);
+      expect(respuesta.body).toEqual({
+        codigo: 'DATOS_INVALIDOS',
+        mensaje: 'Revisa los datos enviados',
+        detalles: [`El campo ${campo} contiene caracteres no válidos`],
+      });
+    });
+
+    it('acepta emojis completos', async () => {
+      expect((await registrar({ ...juan, password: 'contraseña🔐' })).status).toBe(201);
+    });
+  });
+
   describe('Rutas protegidas', () => {
     const consultar = (token?: string) => {
       const peticion = request(app.getHttpServer()).get('/v1/protegida');
