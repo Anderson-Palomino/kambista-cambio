@@ -94,6 +94,7 @@ describe('pantalla de cambio', () => {
     await asentar();
     expect(router.currentRoute.value.path).toBe('/cambiar');
     expect(app.text()).toContain('Espera un momento: estamos registrando tu operación');
+    expect(document.title).toBe('Cambiar | Vuelto');
   });
 
   it('si la sesión vence al registrar, lleva al ingreso y recuerda la pantalla', async () => {

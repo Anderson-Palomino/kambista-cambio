@@ -56,7 +56,8 @@ export function crearRouter(history: RouterHistory) {
     if (!destino.meta.protegida && autenticado) return { name: 'cambiar' };
   });
 
-  router.afterEach((destino) => {
+  router.afterEach((destino, _origen, fallo) => {
+    if (fallo) return;
     document.title = destino.meta.titulo ? `${destino.meta.titulo} | Vuelto` : 'Vuelto';
   });
 
