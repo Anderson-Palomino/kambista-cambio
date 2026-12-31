@@ -10,16 +10,21 @@ export const useTipoCambioStore = defineStore('tipo-cambio', () => {
   const tipo = ref<TipoCambio | null>(null);
   const estado = ref<'cargando' | 'listo' | 'error'>('cargando');
   const mensajeError = ref('');
+  let ultimaConsulta = 0;
   let temporizador: ReturnType<typeof setInterval> | undefined;
 
   async function cargar(): Promise<void> {
+    // Las respuestas pueden llegar en desorden: solo cuenta la última consulta.
+    const consulta = ++ultimaConsulta;
     if (!tipo.value) estado.value = 'cargando';
     try {
-      tipo.value = await consultarTipoCambio();
+      const recibido = await consultarTipoCambio();
+      if (consulta !== ultimaConsulta) return;
+      tipo.value = recibido;
       estado.value = 'listo';
     } catch (error) {
       // Con un tipo anterior se sigue cotizando: la API fija el definitivo al operar.
-      if (tipo.value) return;
+      if (tipo.value || consulta !== ultimaConsulta) return;
       mensajeError.value = mensajeDe(error);
       estado.value = 'error';
     }
