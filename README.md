@@ -63,6 +63,12 @@ Para detener MongoDB, ejecuta `docker compose down` en la raíz. Los datos se co
 
 Las variables de entorno, las pruebas y las decisiones de arquitectura están en el [README de la API](api/README.md) y en el [README de la web](web/README.md).
 
+## Agregado al enunciado
+
+El enunciado no incluye un endpoint para consultar el tipo de cambio. Agregué `GET /v1/exchange-rate`, que requiere token y devuelve `compra`, `venta` y `fecha`.
+
+La web lo necesita para mostrar cuánto recibirá la persona mientras escribe el monto. Sin él, el tipo de cambio solo se conocería después de registrar la operación. Los endpoints pedidos no cambian y el monto definitivo lo sigue calculando la API.
+
 ## Observación de negocio
 
 La API aplica las fórmulas del enunciado: multiplica por `venta` de USD a PEN y divide entre `compra` de PEN a USD.
