@@ -9,6 +9,28 @@ Es un monorepo con dos partes:
 | [`api/`](api/README.md) | API con NestJS, TypeScript y MongoDB |
 | [`web/`](web/README.md) | Página web con Vue 3, Pinia y Tailwind CSS |
 
+## Cómo se ve
+
+**Cotizador:** el resultado se actualiza mientras se escribe el monto.
+
+<img src="docs/capturas/cotizador.png" width="700" alt="Cotizador con S/ 1,000 a dólares y el resultado de US$ 286.12">
+
+**Aviso de moneda:** si el monto trae el símbolo de otra moneda, la web pide revisarlo y no lo convierte.
+
+<img src="docs/capturas/aviso-moneda.png" width="700" alt="Aviso al escribir US$ 100 con soles elegido">
+
+**Historial:** las operaciones se filtran por fechas.
+
+<img src="docs/capturas/historial.png" width="700" alt="Historial con cuatro operaciones y filtro por fechas">
+
+**En tamaño de celular:** ingreso, cotizador e historial.
+
+<p>
+  <img src="docs/capturas/celular-ingreso.png" width="230" alt="Ingreso en tamaño de celular">
+  <img src="docs/capturas/celular-cotizador.png" width="230" alt="Cotizador en tamaño de celular">
+  <img src="docs/capturas/celular-historial.png" width="230" alt="Historial en tamaño de celular">
+</p>
+
 ## Requisitos previos
 
 - Node.js 20.19 o superior, con npm
