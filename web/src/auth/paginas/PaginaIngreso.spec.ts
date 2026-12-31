@@ -51,6 +51,10 @@ describe('ingreso', () => {
     await enviar(app);
     expect(app.text()).toContain('1:30');
     expect(boton(app, 'Ingresar').element.disabled).toBe(true);
+    await campo(app, 'Email').setValue('otro@example.com');
+    expect(boton(app, 'Ingresar').element.disabled).toBe(false);
+    await campo(app, 'Email').setValue(JUAN.email);
+    expect(boton(app, 'Ingresar').element.disabled).toBe(true);
     await vi.advanceTimersByTimeAsync(85_000);
     expect(app.text()).toContain('0:05');
     await vi.advanceTimersByTimeAsync(5_000);

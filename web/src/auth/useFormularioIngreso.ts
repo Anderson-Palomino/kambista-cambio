@@ -11,7 +11,12 @@ export function useFormularioIngreso() {
   const errores = reactive<{ email?: string; password?: string }>({});
   const errorGeneral = ref('');
   const enviando = ref(false);
-  const bloqueado = computed(() => espera.segundos.value > 0);
+  // La API limita por email: corregir un email mal escrito debe permitir otro intento.
+  const emailBloqueado = ref('');
+  const normalizar = (email: string) => email.trim().toLowerCase();
+  const bloqueado = computed(
+    () => espera.segundos.value > 0 && normalizar(datos.email) === emailBloqueado.value,
+  );
 
   function validar(): boolean {
     errores.email = validarEmail(datos.email);
@@ -31,6 +36,7 @@ export function useFormularioIngreso() {
       return true;
     } catch (error) {
       if (error instanceof ErrorApi && error.reintentarEnSegundos) {
+        emailBloqueado.value = normalizar(datos.email);
         espera.iniciar(error.reintentarEnSegundos);
       } else {
         errorGeneral.value = mensajeDe(error);
