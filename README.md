@@ -87,12 +87,12 @@ Qué hice yo:
 - Corregí decisiones con las que no estaba de acuerdo durante el desarrollo.
 
 Cómo usé la IA:
-- Para implementar cada parte con pruebas primero, a partir del diseño aprobado.
+- Para escribir la mayor parte del código y las pruebas, a partir del diseño aprobado.
 - Para revisiones independientes del código, que encontraron errores que se corrigieron con su prueba (por ejemplo, un token que duraba 3 segundos en vez de 1 hora, o montos pegados mal interpretados).
 
 Cómo validé el resultado:
 - Pruebas unitarias, de integración y E2E en la API, y pruebas de la web.
-- Pruebas manuales en el navegador, en escritorio y en móvil, con el tipo de cambio real.
+- Pruebas manuales en el navegador, en tamaño de escritorio y de celular, con el tipo de cambio real.
 - Una instalación desde cero siguiendo solo este README.
 
 Entiendo y puedo explicar cada parte de la solución y el porqué de sus decisiones.
