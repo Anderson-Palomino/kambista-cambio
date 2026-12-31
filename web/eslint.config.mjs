@@ -15,7 +15,15 @@ export default tseslint.config(
     // Los componentes presentan: las llamadas a la API van en composables y stores.
     files: ['**/*.vue'],
     rules: {
-      'no-restricted-imports': ['error', { patterns: ['**/*.api', '**/api/cliente'] }],
+      '@typescript-eslint/no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            // Los tipos no llaman a nada, así que sí se pueden importar.
+            { group: ['**/*.api', '**/api/cliente'], allowTypeImports: true },
+          ],
+        },
+      ],
     },
   },
 );
