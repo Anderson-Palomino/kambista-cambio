@@ -47,6 +47,7 @@ const cifraRecibe = computed(() => formatearCifra(props.recibe ?? 0));
       <p
         v-if="errorMonto"
         :id="`${id}-error-monto`"
+        role="alert"
         class="mt-2 inline-block rounded-sm bg-white px-2 py-1 font-semibold text-error"
       >
         {{ errorMonto }}

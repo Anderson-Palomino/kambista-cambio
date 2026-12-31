@@ -20,7 +20,7 @@ describe('validarMonto', () => {
     ['1e3', 'Escribe el monto como 1,000.50'],
     ['.', 'Escribe el monto como 1,000.50'],
   ])('rechaza "%s": %s', (texto, error) => {
-    expect(validarMonto(texto)).toEqual({ error });
+    expect(validarMonto(texto, 'PEN')).toEqual({ error });
   });
 
   it.each([
@@ -29,13 +29,31 @@ describe('validarMonto', () => {
     ['S/ 1000', '1000'],
     ['S/.50', '50'],
     ['S/. 1,000.50', '1000.5'],
-    ['US$ 25.5', '25.5'],
     ['.5', '0.5'],
     ['5.', '5'],
     ['9999999.99', '9999999.99'],
   ])('entiende "%s"', (texto, esperado) => {
-    const resultado = validarMonto(texto);
+    const resultado = validarMonto(texto, 'PEN');
     expect('monto' in resultado && resultado.monto.toString()).toBe(esperado);
+  });
+});
+
+describe('validarMonto con el símbolo de una moneda', () => {
+  it.each(['US$ 25.5', '$25.5', 'us$25.5'])(
+    'acepta el símbolo del dólar si se envían dólares (caso %#)',
+    (texto) => {
+      const resultado = validarMonto(texto, 'USD');
+      expect('monto' in resultado && resultado.monto.toString()).toBe('25.5');
+    },
+  );
+
+  it.each([
+    ['US$ 100', 'PEN', 'Escribiste un monto en dólares, pero elegiste soles. Revisa la moneda'],
+    ['$100', 'PEN', 'Escribiste un monto en dólares, pero elegiste soles. Revisa la moneda'],
+    ['S/ 100', 'USD', 'Escribiste un monto en soles, pero elegiste dólares. Revisa la moneda'],
+    ['S/.100', 'USD', 'Escribiste un monto en soles, pero elegiste dólares. Revisa la moneda'],
+  ] as const)('no convierte un monto escrito en otra moneda (caso %#)', (texto, moneda, error) => {
+    expect(validarMonto(texto, moneda)).toEqual({ error, monedaDistinta: true });
   });
 });
 

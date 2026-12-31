@@ -65,6 +65,23 @@ describe('useCotizador', () => {
     expect(c.errorMonto.value).toBe('');
   });
 
+  it('avisa de inmediato si el símbolo es de otra moneda, y se resuelve al elegirla', async () => {
+    const api = simularApi({});
+    const c = cotizador('S/ 100');
+    expect(c.errorMonto.value).toBe(
+      'Escribiste un monto en soles, pero elegiste dólares. Revisa la moneda',
+    );
+    expect(c.recibe.value).toBeNull();
+    c.salirDelMonto();
+    expect(c.textoMonto.value).toBe('S/ 100');
+    await c.confirmar();
+    expect(api.llamadas).toHaveLength(0);
+
+    c.invertir();
+    expect(c.errorMonto.value).toBe('');
+    expect(c.recibe.value?.toFixed(2)).toBe('26.79');
+  });
+
   it('ordena el monto al salir del campo', () => {
     const c = cotizador('1000.5');
     c.salirDelMonto();

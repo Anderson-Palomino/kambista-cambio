@@ -12,9 +12,26 @@ const SIMBOLO_INICIAL = /^(S\/\.?|US\$|\$)\s*/i;
 /** Dígitos con o sin comas de miles bien puestas, y punto decimal. */
 const FORMATO_MONTO = /^(?=.*\d)([1-9]\d{0,2}(,\d{3})+|\d*)(\.\d*)?$/;
 
-export function validarMonto(texto: string): { monto: Decimal } | { error: string } {
-  const limpio = texto.trim().replace(SIMBOLO_INICIAL, '');
+type MontoValidado = { monto: Decimal } | { error: string; monedaDistinta?: true };
+
+export function validarMonto(texto: string, moneda: Moneda): MontoValidado {
+  const recortado = texto.trim();
+  const limpio = recortado.replace(SIMBOLO_INICIAL, '');
   if (!limpio) return { error: 'Ingresa un monto' };
+
+  // "US$ 100" con soles elegidos no se toma como S/ 100: la persona debe decidir.
+  const simbolo = SIMBOLO_INICIAL.exec(recortado)?.[0];
+  if (simbolo) {
+    const escrita: Moneda = simbolo.includes('$') ? 'USD' : 'PEN';
+    if (escrita !== moneda) {
+      const [enTexto, elegida] = [escrita, moneda].map((m) => MONEDAS[m].nombre.toLowerCase());
+      return {
+        error: `Escribiste un monto en ${enTexto}, pero elegiste ${elegida}. Revisa la moneda`,
+        monedaDistinta: true,
+      };
+    }
+  }
+
   // "1.000,50" se rechaza: adivinar qué quiso decir podría cambiar el monto.
   if (!FORMATO_MONTO.test(limpio)) return { error: 'Escribe el monto como 1,000.50' };
 
