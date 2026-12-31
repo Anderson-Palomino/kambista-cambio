@@ -1,8 +1,10 @@
 import { Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { MongooseModule } from '@nestjs/mongoose';
+import { AuthModule } from '../auth/auth.module';
 import { RelojSistema } from '../shared/infrastructure/reloj-sistema';
 import { ActualizarTipoCambio } from './application/actualizar-tipo-cambio';
+import { ConsultarTipoCambio } from './application/consultar-tipo-cambio';
 import type { ProveedorTipoCambio } from './application/proveedor-tipo-cambio';
 import type { TipoCambioRepository } from './domain/tipo-cambio.repository';
 import { ProveedorSunat } from './infrastructure/proveedor-sunat';
@@ -10,6 +12,7 @@ import { TipoCambioCacheRepository } from './infrastructure/tipo-cambio-cache.re
 import { TipoCambioMongoRepository } from './infrastructure/tipo-cambio-mongo.repository';
 import { TipoCambioJob } from './infrastructure/tipo-cambio.job';
 import { TipoCambioModelo, TipoCambioSchema } from './infrastructure/tipo-cambio.schema';
+import { TipoCambioController } from './interfaces/tipo-cambio.controller';
 import {
   PROVEEDOR_TIPO_CAMBIO,
   TIPO_CAMBIO_MONGO,
@@ -17,7 +20,11 @@ import {
 } from './tipo-cambio.tokens';
 
 @Module({
-  imports: [MongooseModule.forFeature([{ name: TipoCambioModelo.name, schema: TipoCambioSchema }])],
+  imports: [
+    AuthModule,
+    MongooseModule.forFeature([{ name: TipoCambioModelo.name, schema: TipoCambioSchema }]),
+  ],
+  controllers: [TipoCambioController],
   providers: [
     { provide: TIPO_CAMBIO_MONGO, useClass: TipoCambioMongoRepository },
     {
@@ -37,6 +44,11 @@ import {
       inject: [PROVEEDOR_TIPO_CAMBIO, TIPO_CAMBIO_REPOSITORY],
       useFactory: (proveedor: ProveedorTipoCambio, tiposCambio: TipoCambioRepository) =>
         new ActualizarTipoCambio(proveedor, tiposCambio, new RelojSistema()),
+    },
+    {
+      provide: ConsultarTipoCambio,
+      inject: [TIPO_CAMBIO_REPOSITORY],
+      useFactory: (tiposCambio: TipoCambioRepository) => new ConsultarTipoCambio(tiposCambio),
     },
     {
       provide: TipoCambioJob,

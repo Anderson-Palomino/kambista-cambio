@@ -10,6 +10,7 @@ Los pasos para levantarla están en el [README principal](../README.md).
 |---|---|---|
 | `POST /v1/auth/register` | Público | Registra un usuario con rol `user` |
 | `POST /v1/auth/login` | Público | Devuelve el `access_token` y los datos del usuario |
+| `GET /v1/exchange-rate` | Con token | Devuelve el tipo de cambio vigente, para cotizar antes de operar |
 | `POST /v1/transactions` | Con token | Cambia USD a PEN o PEN a USD |
 | `GET /v1/transactions/history` | Con token | Lista las operaciones entre `startDate` y `endDate` |
 
@@ -63,7 +64,7 @@ No necesitan Docker ni llaman a SUNAT. La primera vez, las de integración desca
 
 ## Arquitectura
 
-El código se divide en tres contextos: `auth`, `tipo-cambio` y `transacciones`. Cada uno se organiza en capas:
+El código se divide en tres contextos: `auth`, `tipo-cambio` y `transacciones`. Cada uno tiene cuatro capas:
 
 | Capa | Responsabilidad |
 |---|---|
@@ -71,8 +72,6 @@ El código se divide en tres contextos: `auth`, `tipo-cambio` y `transacciones`.
 | `application` | Casos de uso y puertos técnicos |
 | `infrastructure` | MongoDB, bcrypt, JWT, SUNAT, caché y job |
 | `interfaces` | Controllers, validación de entrada, guard y Swagger |
-
-`tipo-cambio` no tiene `interfaces`, porque no expone ningún endpoint: lo usan el job y `transacciones`.
 
 `domain` y `application` no importan NestJS, Mongoose ni bcrypt, y ESLint lo comprueba con `npm run lint`.
 
@@ -86,6 +85,7 @@ El código se divide en tres contextos: `auth`, `tipo-cambio` y `transacciones`.
 - **Login.** Permite 5 intentos fallidos por email e IP cada 15 minutos. Responde igual si falla el email o la contraseña.
 - **Errores.** El dominio lanza errores propios, sin conocer HTTP. Un filtro los convierte en códigos de estado.
 - **NestJS 11.** La versión 12 se publica solo como ESM, lo que complica las pruebas con Jest.
+- **Endpoint adicional.** `GET /v1/exchange-rate` no está en el enunciado. Lo agregué porque, sin él, la web solo conocería el tipo de cambio después de operar.
 
 ### Límites conocidos
 

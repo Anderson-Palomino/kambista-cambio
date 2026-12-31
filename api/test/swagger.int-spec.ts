@@ -27,6 +27,7 @@ describe('Documentación de la API', () => {
   it.each([
     ['post', '/v1/auth/register', ['201', '400', '409']],
     ['post', '/v1/auth/login', ['200', '400', '401', '429']],
+    ['get', '/v1/exchange-rate', ['200', '401', '503']],
     ['post', '/v1/transactions', ['201', '400', '401', '422', '503']],
     ['get', '/v1/transactions/history', ['200', '400', '401', '404']],
   ])('documenta %s %s con todas sus respuestas', (metodo, ruta, estados) => {
@@ -34,6 +35,7 @@ describe('Documentación de la API', () => {
   });
 
   it('indica que solo los endpoints de negocio requieren token', () => {
+    expect(rutas['/v1/exchange-rate'].get.security).toEqual([{ bearer: [] }]);
     expect(rutas['/v1/transactions'].post.security).toEqual([{ bearer: [] }]);
     expect(rutas['/v1/transactions/history'].get.security).toEqual([{ bearer: [] }]);
     expect(rutas['/v1/auth/login'].post.security).toBeUndefined();
