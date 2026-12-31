@@ -1,6 +1,6 @@
 # Diseño del frontend: cambio de divisas
 
-Estado: propuesto el 31 de diciembre de 2026, pendiente de aprobación.
+Estado: aprobado el 31 de diciembre de 2026.
 
 ## Intención
 
@@ -14,12 +14,12 @@ Página web para que personas comunes en Perú cambien soles y dólares. Debe da
 
 ## Enfoques considerados
 
-1. **Dos monedas, dos colores (propuesto).** El cotizador es un bloque partido en dos y cada moneda conserva su color en toda la app. El color explica la operación y da sentido al botón de invertir.
+1. **Dos monedas, dos colores (elegido).** El cotizador es un bloque partido en dos y cada moneda conserva su color en toda la app. El color explica la operación y da sentido al botón de invertir.
 2. **Dilo en una frase.** El cotizador es una oración que se completa. Es cálido, pero los errores y los montos largos encajan peor.
 
 ## Identidad
 
-- **Nombre propuesto:** Vuelto, la palabra peruana para el dinero que te devuelven. Es corto y propio del tema.
+- **Nombre:** Vuelto, la palabra peruana para el dinero que te devuelven. Es corto y propio del tema.
 - **Color:** mostaza `#FFC21A` para soles, verde `#0E4D3A` para dólares, tinta `#17211C`, blanco `#FFFFFF` y error `#B3261E`. El rojo solo indica errores.
 - **Contraste medido:** tinta sobre mostaza, 10.2:1; blanco sobre verde, 9.8:1; error sobre blanco, 6.5:1.
 - **Tipografía:** Archivo variable, incluida en el proyecto. Las cifras usan el eje de ancho: se angostan al crecer, sin achicarse.
