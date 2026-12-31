@@ -13,7 +13,7 @@ Es un monorepo con dos partes:
 
 **Cotizador:** el resultado se actualiza mientras se escribe el monto.
 
-<img src="docs/capturas/cotizador.png" width="700" alt="Cotizador con S/ 1,000 a dólares y el resultado de US$ 286.12">
+<img src="docs/capturas/cotizador.png" width="700" alt="Cotizador con S/ 1,000 a dólares y el resultado de US$ 285.47">
 
 **Aviso de moneda:** si el monto trae el símbolo de otra moneda, la web pide revisarlo y no lo convierte.
 
