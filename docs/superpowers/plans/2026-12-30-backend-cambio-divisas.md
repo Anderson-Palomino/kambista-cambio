@@ -35,7 +35,7 @@ El frontend tendrá su propio plan cuando se elija la dirección visual.
 
 ---
 
-### Tarea 1: Base de la API y errores
+### Task 1: Base de la API y errores
 
 **Files:** Create `.gitignore`, `docker-compose.yml`, `api/package.json`, `api/tsconfig.json`, `api/.env.example`, `api/src/main.ts`, `api/src/app.module.ts`, `api/src/configurar-app.ts`, `api/src/shared/config/entorno.ts`, `api/src/shared/domain/domain-error.ts`, `api/src/shared/interfaces/domain-error.filter.ts`. Test: `entorno.spec.ts`, `domain-error.filter.spec.ts` junto a su código, y `api/test/base.int-spec.ts`.
 
@@ -54,7 +54,7 @@ Variables: `PORT=3000`, `MONGODB_URI`, `JWT_SECRET` (mínimo 32 caracteres), `JW
 - [ ] Repetir ambos comandos y `npm run build`. Esperado: PASS.
 - [ ] Commits: `chore: iniciar la API con NestJS y MongoDB` y `feat(shared): agregar errores de dominio y CORS configurable`.
 
-### Tarea 2: Dinero y monedas
+### Task 2: Dinero y monedas
 
 **Files:** Create `api/src/shared/domain/dinero.ts`, `moneda.ts`, `errores-dinero.ts`. Test: `dinero.spec.ts`.
 
@@ -80,7 +80,7 @@ expect(() => Dinero.crear(10000000)).toThrow(MontoInvalidoError);
 - [ ] Ejecutar `npm test -- dinero`. Esperado: PASS.
 - [ ] Commit: `feat(shared): modelar dinero con decimales exactos`.
 
-### Tarea 3: Casos de uso de autenticación
+### Task 3: Casos de uso de autenticación
 
 **Files:** Create `api/src/auth/domain/{usuario,errores,usuario.repository}.ts`, `api/src/auth/application/{registrar-usuario,iniciar-sesion,asegurar-admin}.ts`, `api/src/auth/application/puertos.ts`, `api/src/shared/application/reloj.ts`, `api/src/auth/infrastructure/limitador-intentos-memoria.ts`. Test: un `.spec.ts` por caso de uso y otro para el limitador.
 
@@ -104,7 +104,7 @@ expect(() => Dinero.crear(10000000)).toThrow(MontoInvalidoError);
 - [ ] Ejecutar `npm test -- auth`. Esperado: PASS.
 - [ ] Commits: `feat(auth): registrar usuarios`, `feat(auth): iniciar sesión con límite de intentos` y `feat(auth): asegurar un usuario administrador`.
 
-### Tarea 4: Endpoints de autenticación
+### Task 4: Endpoints de autenticación
 
 **Files:** Create `api/src/auth/infrastructure/{usuario.schema,usuario-mongo.repository,bcrypt-hasher,jwt-token.service}.ts`, `api/src/auth/interfaces/{auth.controller,auth.dto,jwt-auth.guard,usuario-actual.decorator}.ts`, `api/src/auth/auth.module.ts`, `api/test/crear-app-prueba.ts`. Test: `api/test/auth.int-spec.ts`.
 
@@ -120,7 +120,7 @@ expect(() => Dinero.crear(10000000)).toThrow(MontoInvalidoError);
 - [ ] Ejecutar `npm run test:int -- auth`. Esperado: PASS.
 - [ ] Commits: `feat(auth): persistir usuarios en MongoDB` y `feat(auth): exponer registro y login`.
 
-### Tarea 5: Seed del administrador
+### Task 5: Seed del administrador
 
 **Files:** Create `api/src/seed/seed-admin.ts`. Modify `api/package.json`. Test: `api/test/seed-admin.int-spec.ts`.
 
@@ -132,7 +132,7 @@ expect(() => Dinero.crear(10000000)).toThrow(MontoInvalidoError);
 - [ ] Ejecutar `npm run test:int -- seed`. Esperado: PASS.
 - [ ] Commit: `feat(seed): crear el administrador con npm run seed:admin`.
 
-### Tarea 6: Tipo de cambio
+### Task 6: Tipo de cambio
 
 **Files:** Create `api/src/tipo-cambio/domain/{tipo-cambio,errores,tipo-cambio.repository}.ts`, `application/{proveedor-tipo-cambio,actualizar-tipo-cambio}.ts`, `infrastructure/{tipo-cambio.schema,tipo-cambio-mongo.repository,tipo-cambio-cache.repository,proveedor-sunat,tipo-cambio.job}.ts`, `tipo-cambio.module.ts`. Test: un `.spec.ts` para dominio, caso de uso, caché, proveedor y job; `api/test/tipo-cambio.int-spec.ts`.
 
@@ -153,7 +153,7 @@ expect(() => Dinero.crear(10000000)).toThrow(MontoInvalidoError);
 - [ ] Repetir ambos comandos. Esperado: PASS.
 - [ ] Commits: `feat(tipo-cambio): modelar y actualizar el tipo de cambio`, `feat(tipo-cambio): consultar SUNAT cada 30 segundos` y `perf(tipo-cambio): agregar caché en memoria`.
 
-### Tarea 7: Crear una solicitud de cambio
+### Task 7: Crear una solicitud de cambio
 
 **Files:** Create `api/src/transacciones/domain/{solicitud-cambio,errores,solicitud-cambio.repository}.ts`, `application/crear-solicitud-cambio.ts`. Test: `solicitud-cambio.spec.ts`, `crear-solicitud-cambio.spec.ts`.
 
@@ -170,7 +170,7 @@ expect(() => Dinero.crear(10000000)).toThrow(MontoInvalidoError);
 - [ ] Ejecutar `npm test -- transacciones`. Esperado: PASS.
 - [ ] Commit: `feat(transacciones): calcular y registrar solicitudes de cambio`.
 
-### Tarea 8: Consultar el historial
+### Task 8: Consultar el historial
 
 **Files:** Create `api/src/transacciones/domain/rango-fechas.ts`, `api/src/transacciones/application/consultar-historial.ts`. Test: un `.spec.ts` para cada uno.
 
@@ -186,7 +186,7 @@ expect(() => Dinero.crear(10000000)).toThrow(MontoInvalidoError);
 - [ ] Ejecutar `npm test -- transacciones`. Esperado: PASS.
 - [ ] Commit: `feat(transacciones): consultar el historial según el rol`.
 
-### Tarea 9: Endpoints de transacciones
+### Task 9: Endpoints de transacciones
 
 **Files:** Create `api/src/transacciones/infrastructure/{solicitud-cambio.schema,solicitud-cambio-mongo.repository}.ts`, `interfaces/{transacciones.controller,transacciones.dto}.ts`, `transacciones.module.ts`. Test: `api/test/transacciones.int-spec.ts`.
 
@@ -201,7 +201,7 @@ expect(() => Dinero.crear(10000000)).toThrow(MontoInvalidoError);
 - [ ] Ejecutar `npm run test:int -- transacciones`. Esperado: PASS.
 - [ ] Commits: `feat(transacciones): persistir solicitudes en MongoDB` y `feat(transacciones): exponer cambio e historial`.
 
-### Tarea 10: Swagger y flujo completo
+### Task 10: Swagger y flujo completo
 
 **Files:** Modify controllers, DTO y `api/src/configurar-app.ts`. Test: `api/test/swagger.int-spec.ts`, `api/test/flujo.e2e-spec.ts`.
 
@@ -214,7 +214,7 @@ expect(() => Dinero.crear(10000000)).toThrow(MontoInvalidoError);
 - [ ] Ejecutar `npm run test:int -- swagger` y `npm run test:e2e`. Esperado: PASS.
 - [ ] Commits: `docs(api): documentar los endpoints con Swagger` y `test(api): cubrir el flujo completo`.
 
-### Tarea 11: README y verificación real
+### Task 11: README y verificación real
 
 **Files:** Create `README.md`, `api/README.md`.
 
@@ -224,7 +224,7 @@ expect(() => Dinero.crear(10000000)).toThrow(MontoInvalidoError);
 - [ ] Levantar Mongo con Docker Compose y la API. Confirmar con `curl` el registro, el login, una operación, el historial, el seed y al menos dos ciclos guardados del job.
 - [ ] Commit: `docs: explicar cómo levantar y probar el proyecto`.
 
-### Tarea 12 (si sobra tiempo): Paginación
+### Task 12: Paginación (si sobra tiempo)
 
 **Files:** Modify el repositorio, `ConsultarHistorial`, el DTO y el controller. Test: ampliar `transacciones.int-spec.ts`.
 
