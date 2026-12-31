@@ -15,10 +15,10 @@ export class SolicitudDoc implements SolicitudRespuesta {
   @ApiProperty({ example: 100 })
   monto!: number;
 
-  @ApiProperty({ example: 373.9, description: 'Redondeado a 2 decimales' })
+  @ApiProperty({ example: 373.3, description: 'Redondeado a 2 decimales' })
   montoCambiado!: number;
 
-  @ApiProperty({ example: 3.739, description: 'Venta de USD a PEN; compra de PEN a USD' })
+  @ApiProperty({ example: 3.733, description: 'Compra de USD a PEN; venta de PEN a USD' })
   tipoCambio!: number;
 
   @ApiProperty({ example: '2026-12-30T15:00:00.000Z' })
