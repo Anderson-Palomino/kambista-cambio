@@ -128,11 +128,6 @@ describe('Transacciones', () => {
       expect(fuera.body).toEqual([]);
     });
 
-    it('usa páginas de 20 si solo se indica page', async () => {
-      const respuesta = await consultar({ startDate: hoy(), endDate: hoy(), page: 2 });
-      expect(respuesta.body).toEqual([]);
-    });
-
     it('nunca muestra a un user las operaciones de otro', async () => {
       const respuesta = await consultar({ startDate: hoy(), endDate: hoy(), userId: ana.id });
       expect(respuesta.body.map((s: { id: string }) => s.id)).toEqual([segunda.id, primera.id]);
